@@ -1,0 +1,1813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --bg:#f4f4f5; --surface:#ffffff; --surface-2:#fafafa;
+    --ink:#0a0a0b; --ink-2:#3f3f46; --muted:#71717a;
+    --line:#e4e4e7; --line-strong:#d4d4d8;
+    --btn:#0a0a0b; --btn-ink:#ffffff;
+    --wa:#128c4a; --wa-bg:#e9f7ef;
+    --danger:#b91c1c; --danger-bg:#fef2f2;
+    --ok:#15803d; --ok-bg:#f0fdf4;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px -18px rgba(0,0,0,.25);
+    --shadow-lg:0 24px 60px -20px rgba(0,0,0,.35);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#09090b; --surface:#141416; --surface-2:#1a1a1d;
+      --ink:#fafafa; --ink-2:#d4d4d8; --muted:#a1a1aa;
+      --line:#26262a; --line-strong:#3a3a40;
+      --btn:#fafafa; --btn-ink:#0a0a0b;
+      --wa:#4ade80; --wa-bg:#0e2a1a;
+      --danger:#f87171; --danger-bg:#2a1215;
+      --ok:#4ade80; --ok-bg:#0e2a1a;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -18px rgba(0,0,0,.7);
+      --shadow-lg:0 24px 60px -20px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  @media(min-width:768px){.wrap{padding:0 24px}}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .head{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .logo{
+    width:44px;height:44px;flex:0 0 44px;border-radius:13px;
+    background:var(--btn);color:var(--btn-ink);
+    display:grid;place-items:center;
+  }
+  .logo svg{width:24px;height:24px}
+  .shop{min-width:0;flex:1}
+  .shop h1{margin:0;min-height:1.15em;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:560px){
+    .shop h1{font-size:17px}
+  }
+
+  /* ---------- Account (header) ---------- */
+  .account-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+  .btn-login{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 18px;
+    border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);
+    font-size:13.5px;font-weight:800;white-space:nowrap;
+  }
+  .btn-login svg{width:17px;height:17px;flex:0 0 auto}
+  .btn-login:active{transform:scale(.97)}
+  .btn-login:disabled{opacity:.6;cursor:default;transform:none}
+  .user-chip{display:flex;align-items:center;gap:9px;min-width:0;max-width:220px}
+  .avatar{
+    width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--btn);color:var(--btn-ink);
+    display:grid;place-items:center;font-size:15px;font-weight:800;
+  }
+  .user-meta{min-width:0;line-height:1.25}
+  .user-meta .n{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .user-meta .p{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-account{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;
+    border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);
+    font-size:13px;font-weight:800;color:var(--ink-2);white-space:nowrap;
+  }
+  .btn-account svg{width:16px;height:16px;flex:0 0 auto}
+  .btn-account.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+  .btn-account:active{transform:scale(.97)}
+  @media(max-width:700px){
+    .head{flex-wrap:wrap}
+    .account-actions{order:3;width:100%}
+    .account-actions .btn-login{flex:1;min-height:44px}
+    .user-chip{flex:1;max-width:none}
+    .btn-account{padding:0 11px;font-size:12.5px}
+  }
+
+  /* ---------- Main tabs: Services | Shop ---------- */
+  .main-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0 20px;
+    background:var(--surface);border:1px solid var(--line);border-radius:17px;
+    padding:6px;box-shadow:var(--shadow);
+  }
+  .main-tabs button{
+    min-height:54px;border:0;border-radius:12px;background:transparent;
+    font-size:16px;font-weight:800;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .main-tabs button svg{width:20px;height:20px;flex:0 0 auto}
+  .main-tabs button.on{background:var(--btn);color:var(--btn-ink)}
+  .main-tabs button:active{transform:scale(.98)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{padding:0 0 4px}
+  .toolbar h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .toolbar .sub{margin:0 0 10px;font-size:13.5px;color:var(--muted);font-weight:500}
+  .search{
+    display:flex;align-items:center;gap:10px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow);
+  }
+  .search svg{width:19px;height:19px;color:var(--muted);flex:0 0 auto}
+  .search input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    min-height:50px;font-size:15px;font-weight:500;
+  }
+  .search input::placeholder{color:var(--muted)}
+  /* ---------- States ---------- */
+  .banner{
+    display:none;margin:16px 0 0;padding:13px 16px;border-radius:14px;
+    background:var(--danger-bg);color:var(--danger);font-size:13.5px;font-weight:600;line-height:1.5;
+  }
+  .banner.show{display:block}
+  .empty{
+    margin:22px 0 40px;background:var(--surface);border:1px dashed var(--line-strong);
+    border-radius:var(--radius);padding:44px 22px;text-align:center;
+  }
+  .empty .ic{
+    width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--surface-2);
+    border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);
+  }
+  .empty .ic svg{width:30px;height:30px}
+  .empty h3{margin:0 0 6px;font-size:17px;font-weight:800}
+  .empty p{margin:0 auto;max-width:380px;font-size:13.5px;color:var(--muted);line-height:1.6;font-weight:500}
+  .skeleton-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px 0 36px}
+  @media(min-width:560px){.skeleton-grid{grid-template-columns:repeat(3,1fr);gap:12px}}
+  @media(min-width:820px){.skeleton-grid{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1100px){.skeleton-grid{grid-template-columns:repeat(5,1fr)}}
+  .sk{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding-top:8px}
+  .sk .ph{width:calc(100% - 16px);margin:0 auto;aspect-ratio:1/1;border-radius:11px;background:linear-gradient(100deg,var(--surface-2) 40%,var(--line) 50%,var(--surface-2) 60%);background-size:200% 100%;animation:sh 1.3s infinite}
+  .sk .ln{height:11px;margin:10px;border-radius:6px;background:var(--line)}
+  .sk .ln.s{width:55%}
+  @keyframes sh{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: reduce){.sk .ph{animation:none}}
+
+  /* ---------- Service / product grid (compact cards) ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px 0 10px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:12px}}
+  @media(min-width:820px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1100px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  }
+  .thumb{
+    position:relative;width:calc(100% - 16px);margin:8px auto 0;aspect-ratio:1/1;
+    background:var(--surface-2);overflow:hidden;border-radius:11px;flex:0 0 auto;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+  .thumb .fallback svg{width:36px;height:36px;opacity:.55}
+  .thumb .cat{
+    position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);
+    background:rgba(10,10,11,.82);color:#fff;font-size:9px;font-weight:700;
+    padding:2px 6px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .body{padding:9px 10px 6px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .body h3{
+    margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+  }
+  .desc{
+    margin:0;font-size:11.5px;color:var(--muted);line-height:1.45;font-weight:500;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .meta{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-weight:600}
+  .meta svg{width:13px;height:13px;flex:0 0 auto}
+  .price-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:3px}
+  .price{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .old{font-size:11.5px;color:var(--muted);text-decoration:line-through;font-weight:600}
+  .price-note{font-size:11px;color:var(--muted);font-weight:600}
+  .actions{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+  .btn-book{
+    min-height:38px;border:0;border-radius:10px;background:var(--btn);color:var(--btn-ink);
+    font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  }
+  .btn-book svg{width:15px;height:15px;flex:0 0 auto}
+  .btn-book:active{transform:scale(.98)}
+  .btn-book:disabled{opacity:.45;cursor:default;transform:none}
+  .thumb .off{
+    position:absolute;top:6px;right:6px;background:var(--danger);color:#fff;
+    font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;
+  }
+  .stock{
+    display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+    font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;
+  }
+  .stock::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .stock.in{background:var(--ok-bg);color:var(--ok)}
+  .stock.out{background:var(--danger-bg);color:var(--danger)}
+  @media(max-width:400px){
+    .thumb{width:calc(100% - 14px);margin-top:7px}
+    .body{padding:8px 9px 5px}.actions{padding:0 9px 9px}
+    .body h3{font-size:13px}.price{font-size:14px}
+  }
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);margin-top:26px;background:var(--surface)}
+  .foot{padding-top:22px;padding-bottom:30px;display:flex;flex-direction:column;gap:8px}
+  .foot .name{font-size:15px;font-weight:800}
+  .foot .line{font-size:13px;color:var(--muted);font-weight:500;line-height:1.6}
+
+  /* ---------- Floating WhatsApp button ---------- */
+  .wa-float{
+    display:none;position:fixed;right:20px;z-index:46;
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:56px;height:56px;border-radius:50%;
+    background:#25d366;color:#fff;
+    place-items:center;
+    box-shadow:0 10px 26px -8px rgba(18,140,74,.65),0 2px 6px rgba(0,0,0,.22);
+  }
+  .wa-float.show{display:grid}
+  .wa-float svg{width:30px;height:30px;display:block}
+  .wa-float:active{transform:scale(.95)}
+  .wa-float:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  /* Keep the last cards / footer clear of the floating button. */
+  body.has-wa-float{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-wa-float .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* Never cover a form sheet / modal submit button. */
+  body.sheet-open .wa-float{display:none}
+  @media(max-width:700px){
+    .wa-float{right:16px}
+  }
+
+  /* ---------- Booking sheet ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--surface);width:100%;max-width:460px;max-height:94dvh;overflow-y:auto;
+    border-radius:22px 22px 0 0;box-shadow:var(--shadow-lg);
+    padding:8px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:640px){
+    .overlay{align-items:center;padding:20px}
+    .sheet{border-radius:20px;padding-bottom:18px}
+  }
+  .grab{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:2px auto 10px}
+  @media(min-width:640px){.grab{display:none}}
+  .sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .sheet-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;flex:1}
+  .sheet-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:500}
+  .x{
+    width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface-2);display:grid;place-items:center;
+  }
+  .x svg{width:16px;height:16px}
+  .svc-summary{
+    display:flex;gap:10px;align-items:center;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:13px;padding:8px;margin-bottom:13px;
+  }
+  .svc-summary .pic{width:46px;height:46px;flex:0 0 46px;border-radius:10px;overflow:hidden;background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+  .svc-summary .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .svc-summary .pic svg{width:22px;height:22px;opacity:.6}
+  .svc-summary .t{font-size:14px;font-weight:800;line-height:1.3}
+  .svc-summary .p{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+  .field label .req{color:var(--danger)}
+  .field input,.field select,.field textarea{
+    width:100%;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);
+    min-height:42px;padding:9px 12px;font-size:14px;font-weight:500;outline:0;
+  }
+  .field textarea{min-height:62px;resize:vertical;line-height:1.45}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+  .field .err{display:none;font-size:12px;color:var(--danger);font-weight:600;margin-top:4px}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger)}
+  .field.invalid .err{display:block}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:460px){.two{grid-template-columns:1fr}}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    min-height:42px;border-radius:11px;border:1px solid var(--line-strong);background:var(--surface);
+    font-size:13.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .seg button svg{width:16px;height:16px}
+  .seg button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+  .form-err{
+    display:none;margin:0 0 11px;padding:10px 12px;border-radius:11px;
+    background:var(--danger-bg);color:var(--danger);font-size:12.5px;font-weight:600;line-height:1.5;
+  }
+  .form-err.show{display:block}
+  .btn-submit{
+    width:100%;min-height:46px;border:0;border-radius:13px;background:var(--btn);color:var(--btn-ink);
+    font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .btn-submit svg{width:16px;height:16px}
+  .btn-submit:disabled{opacity:.55;cursor:default}
+  .btn-submit:active:not(:disabled){transform:scale(.99)}
+
+  /* Auth + My Bookings */
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:13px}
+  .auth-tabs button{min-height:38px;border:0;border-radius:9px;background:transparent;font-size:13.5px;font-weight:800;color:var(--muted)}
+  .auth-tabs button.on{background:var(--btn);color:var(--btn-ink)}
+  .auth-note{margin:0 0 12px;padding:10px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;font-weight:600;line-height:1.55;color:var(--ink-2)}
+  .pass-wrap{position:relative}
+  .pass-wrap input{padding-right:74px}
+  .pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 12px;border:0;border-radius:10px;background:var(--surface-2);font-size:12.5px;font-weight:800;color:var(--ink-2)}
+  .field .hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:6px}
+  .auth-switch{margin-top:16px;text-align:center;font-size:13.5px;color:var(--muted);font-weight:500}
+  .auth-switch button{border:0;background:none;padding:4px 2px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .qty-row{display:flex;align-items:center;gap:12px}
+  .qty-ctrl{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;background:var(--surface)}
+  .qty-ctrl button{width:42px;min-height:42px;border:0;background:var(--surface-2);font-size:20px;font-weight:800;color:var(--ink)}
+  .qty-ctrl button:disabled{opacity:.35;cursor:default}
+  .qty-ctrl .qv{min-width:44px;text-align:center;font-size:15px;font-weight:800}
+  .qty-note{font-size:12.5px;color:var(--muted);font-weight:600}
+  .order-summary{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:10px 13px;margin-bottom:12px}
+  .order-summary .r{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:3px 0}
+  .order-summary .r.total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:14.5px;font-weight:800;color:var(--ink)}
+  .order-summary .free{color:var(--ok);font-weight:800}
+  .cod-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:11px;background:var(--ok-bg);color:var(--ok);font-size:12.5px;font-weight:700;line-height:1.5}
+  .cod-note svg{width:17px;height:17px;flex:0 0 auto}
+  .section-title{margin:20px 0 12px;font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .section-title:first-of-type{margin-top:2px}
+  .section-title svg{width:18px;height:18px}
+  .section-empty{margin:0 0 6px;font-size:13.5px;color:var(--muted);font-weight:500;line-height:1.6}
+  .booking-list{display:flex;flex-direction:column;gap:12px}
+  .booking-item{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--surface)}
+  .booking-top{display:flex;align-items:flex-start;gap:10px}
+  .booking-top h4{margin:0;flex:1;min-width:0;font-size:15.5px;font-weight:800;line-height:1.35}
+  .status{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+  .status.new{background:#fff7e6;color:#92400e;border-color:#fde68a}
+  .status.confirmed{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+  .status.done{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+  .status.cancelled{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+  @media (prefers-color-scheme: dark){
+    .status.new{background:#2b1f08;color:#fbbf24;border-color:#57400f}
+    .status.confirmed{background:#0d1f3c;color:#93c5fd;border-color:#1e3a5f}
+  }
+  .booking-meta{margin-top:9px;font-size:13px;color:var(--muted);font-weight:500;line-height:1.75}
+  .booking-meta b{color:var(--ink-2)}
+  .bookings-empty{text-align:center;padding:30px 16px 12px}
+  .bookings-empty .ic{width:60px;height:60px;margin:0 auto 13px;border-radius:17px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+  .bookings-empty .ic svg{width:28px;height:28px}
+  .bookings-empty h4{margin:0 0 6px;font-size:16.5px;font-weight:800}
+  .bookings-empty p{margin:0 auto 18px;max-width:360px;font-size:13.5px;color:var(--muted);line-height:1.6;font-weight:500}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:80;max-width:calc(100vw - 32px);
+    background:var(--btn);color:var(--btn-ink);font-size:13.5px;font-weight:700;
+    padding:12px 18px;border-radius:999px;box-shadow:var(--shadow-lg);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+
+  /* Success */
+  .success{text-align:center;padding:8px 0 4px}
+  .success .ring{
+    width:72px;height:72px;margin:6px auto 16px;border-radius:50%;
+    background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;
+  }
+  .success .ring svg{width:34px;height:34px}
+  .success h3{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .success p{margin:0 auto 18px;max-width:400px;font-size:14px;color:var(--muted);line-height:1.65;font-weight:500}
+  .success .detail{
+    text-align:left;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:15px;padding:14px 16px;margin-bottom:18px;font-size:13.5px;line-height:1.9;font-weight:500;color:var(--ink-2);
+  }
+  .success .detail b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>
+    </div>
+    <div class="shop">
+      <h1 id="shopName"></h1>
+    </div>
+    <div class="account-actions" id="accountActions"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="toolbar">
+    <div class="main-tabs" role="tablist" aria-label="Services and Shop">
+      <button type="button" id="tabServices" class="on" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-3 3-2.4-.6-.6-2.4z"/></svg>
+        Services
+      </button>
+      <button type="button" id="tabShop" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 10.5V6a3 3 0 0 1 6 0v4.5"/></svg>
+        Shop
+      </button>
+    </div>
+    <h2 id="pageTitle">Our Services</h2>
+    <p class="sub" id="subText">Choose a service and book online.</p>
+    <label class="search" id="searchWrap" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="searchInput" type="search" placeholder="Search products — SSD, RAM, accessories..." autocomplete="off">
+    </label>
+  </section>
+
+  <div class="banner" id="banner" role="alert"></div>
+  <div id="content"></div>
+</main>
+
+<footer id="pageFooter" style="display:none">
+  <div class="wrap foot">
+    <div>
+      <div class="line" id="footAddress"></div>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.3.9 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>
+</a>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Book a service">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Firebase (dev-hridoy) — shared with the PC Laptop Service Admin Panel.
+   pcLaptopService/services/{id} -> {name, price, oldPrice, image, desc, category, duration, active}
+                                      active:false = hidden from this page (admin Hide / Show)
+   pcLaptopService/bookings/{id} -> customer bookings written from this page, status "New",
+                                      with uid + phone of the logged-in customer
+   pcLaptopService/users/{uid}   -> customer profile {name, phone, createdAt}
+                                      (login = mobile number + password via Firebase Auth
+                                       email/password with a synthetic email)
+   pcLaptopService/products/{id} -> shop products {name, price, oldPrice, image, desc,
+                                      category, stock, active} (active:false = hidden)
+   pcLaptopService/orders/{id}   -> cash-on-delivery shop orders written from this page,
+                                      status "New", with uid + phone of the customer
+   pcLaptopService/settings      -> {shopName, phone, whatsapp, address, deliveryCharge}
+   Telegram notifications are sent only by the Admin Panel while it is open
+   (bot token stays in the admin's browser) — this page never reads a token
+   and never calls Telegram; it only saves orders/bookings to Firebase. */
+var firebaseConfig = {
+  apiKey: "AIzaSyAPYQ_4g_8mo7MQ5qRxMLidr-BA9AQiXOw",
+  authDomain: "dev-hridoy.firebaseapp.com",
+  databaseURL: "https://dev-hridoy-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dev-hridoy",
+  storageBucket: "dev-hridoy.firebasestorage.app",
+  messagingSenderId: "1042965427075",
+  appId: "1:1042965427075:web:6425158562ef08df54fcb6",
+  measurementId: "G-SGCC8NWQMF"
+};
+var ROOT = "pcLaptopService";
+
+/* shopName starts blank on purpose: the header must never flash a
+   default name before the Admin Panel custom name loads from settings. */
+var settings = { shopName:"", phone:"", whatsapp:"", address:"", deliveryCharge:0 };
+var activeTab = "services";
+var services = [], loaded = false, loadError = "";
+var products = [], productsLoaded = false, productsError = "";
+var shopQuery = "";
+var currentProduct = null, pendingProduct = null, orderQty = 1, placingOrder = false;
+var current = null, deviceType = "Laptop", placing = false;
+var auth = null, currentUser = null, profile = null;
+/* False until Firebase reports the restored session for the first time —
+   the header shows a neutral loading state instead of flashing "Login". */
+var authChecked = false, authReady = null;
+var pendingService = null, authMode = "login", authNotice = "", authBusy = false;
+var authDraft = { name:"", phone:"" };
+var myBookingsOpen = false, bookingRefs = [], bookingsError = "";
+var bookingSources = { uid:{}, phone:{}, mobile:{} };
+var bookingsLoadedSources = {};
+var orderRefs = [], orderSources = { uid:{}, phone:{}, mobile:{} };
+var ordersLoadedSources = {}, ordersError = "";
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function bdt(n){ return "BDT " + Number(n || 0).toLocaleString("en-IN"); }
+function showToast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+
+/* ---------- icons (code-style SVG, no emojis) ---------- */
+var ICON = {
+  monitor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>',
+  laptop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="11" rx="1.5"/><path d="M2.5 19.5h19l-1.6-3H4.1z"/></svg>',
+  pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><circle cx="12" cy="17.5" r="1.1"/><path d="M9.5 6h5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-3 3-2.4-.6-.6-2.4z"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 10.5V6a3 3 0 0 1 6 0v4.5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9z"/><path d="M3 7.5l9 4.8 9-4.8M12 12.3v9"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>'
+};
+
+/* ---------- phone helpers ---------- */
+function cleanPhone(v){ return String(v || "").replace(/[^\d+]/g, ""); }
+/* Floating button uses only the Admin settings WhatsApp number
+   (no fallback to the call number); Bangladesh 01... -> 8801... */
+function whatsappNumberOnly(){
+  var n = cleanPhone(settings.whatsapp).replace(/^\+/, "");
+  if (/^01\d{9}$/.test(n)) n = "880" + n.slice(1);
+  return /^\d{10,15}$/.test(n) ? n : "";
+}
+/* Bangladesh mobile: accept 01XXXXXXXXX, 8801XXXXXXXXX and +8801XXXXXXXXX,
+   always store/use the canonical 01XXXXXXXXX form. */
+function normalizePhone(v){
+  var n = String(v || "").replace(/[\s\-()]/g, "");
+  if (n.indexOf("+880") === 0) n = "0" + n.slice(4);
+  else if (/^8801\d{9}$/.test(n)) n = "0" + n.slice(3);
+  return n;
+}
+function isValidPhone(v){ return /^01[3-9]\d{8}$/.test(normalizePhone(v)); }
+function phoneEmail(phone){ return normalizePhone(phone) + "@customers.pclaptop.local"; }
+function phoneFromEmail(email){
+  var local = String(email || "").split("@")[0];
+  return isValidPhone(local) ? normalizePhone(local) : "";
+}
+
+/* ---------- data normalising (tolerant of admin field aliases) ---------- */
+function firstImage(p){
+  var list = p.images || p.photos || null, out = "";
+  function add(v){
+    if (out) return;
+    if (typeof v === "string" && v) out = v;
+    else if (v && typeof v === "object") add(v.url || v.src || v.image || "");
+  }
+  if (Array.isArray(list)) list.forEach(add);
+  else if (list && typeof list === "object")
+    Object.keys(list).sort(function(a,b){ return (parseInt(a,10)||0)-(parseInt(b,10)||0); })
+      .forEach(function(k){ add(list[k]); });
+  [p.image, p.img, p.photo, p.imageUrl, p.imageURL].forEach(add);
+  return out;
+}
+function norm(id, p){
+  p = p || {};
+  return {
+    id: id,
+    name: p.name || p.title || p.serviceName || "Untitled service",
+    price: Number(p.price || p.salePrice || p.servicePrice || 0),
+    oldPrice: Number(p.oldPrice || p.regularPrice || 0),
+    image: firstImage(p),
+    desc: p.desc || p.description || p.details || "",
+    category: p.category || p.cat || "General",
+    duration: p.duration || p.time || p.estimatedTime || "",
+    /* Admin Hide writes active:false; older services without the flag stay visible. */
+    active: p.active !== false && p.hidden !== true && p.visible !== false &&
+      p.published !== false &&
+      ["hidden","inactive","draft"].indexOf(String(p.status || "").toLowerCase()) === -1,
+    order: (p.order != null ? Number(p.order) : (p.sortOrder != null ? Number(p.sortOrder) : null)),
+    createdAt: Number(p.createdAt || p.time || 0)
+  };
+}
+
+function normProduct(id, p){
+  p = p || {};
+  var stock = null;
+  if (p.stock != null && p.stock !== "") stock = Number(p.stock);
+  else if (p.stockQty != null && p.stockQty !== "") stock = Number(p.stockQty);
+  else if (p.quantity != null && p.quantity !== "") stock = Number(p.quantity);
+  if (stock != null && isNaN(stock)) stock = null;
+  if (p.inStock === false || p.available === false) stock = 0;
+  return {
+    id: id,
+    name: p.name || p.title || p.productName || "Untitled product",
+    price: Number(p.price || p.salePrice || p.productPrice || 0),
+    oldPrice: Number(p.oldPrice || p.regularPrice || 0),
+    image: firstImage(p),
+    desc: p.desc || p.description || p.details || "",
+    category: p.category || p.cat || "General",
+    stock: stock,
+    active: p.active !== false && p.hidden !== true && p.visible !== false &&
+      p.published !== false &&
+      ["hidden","inactive","draft"].indexOf(String(p.status || "").toLowerCase()) === -1,
+    order: (p.order != null ? Number(p.order) : (p.sortOrder != null ? Number(p.sortOrder) : null)),
+    createdAt: Number(p.createdAt || p.time || 0)
+  };
+}
+function inStock(p){ return p.stock == null || p.stock > 0; }
+
+/* ---------- render: settings ---------- */
+function renderSettings(){
+  /* Blank until the admin-set name arrives; blank too if none is set. */
+  $("shopName").textContent = settings.shopName || "";
+  document.title = settings.shopName || "";
+  $("footAddress").textContent = settings.address || "";
+
+  $("pageFooter").style.display = settings.address ? "" : "none";
+
+  /* Floating WhatsApp button (bottom-right, both tabs): direct wa.me
+     link from the settings WhatsApp number; hidden when none is set. */
+  var floatNum = whatsappNumberOnly(), floatBtn = $("waFloat");
+  if (floatNum){
+    floatBtn.href = "https://wa.me/" + floatNum +
+      "?text=" + encodeURIComponent("Hello, I need PC/Laptop service.");
+    floatBtn.classList.add("show");
+    document.body.classList.add("has-wa-float");
+  } else {
+    floatBtn.removeAttribute("href");
+    floatBtn.classList.remove("show");
+    document.body.classList.remove("has-wa-float");
+  }
+
+  updateTabChrome();
+}
+
+/* ---------- render: services ---------- */
+function visibleServices(){
+  return services.filter(function(s){ return s.active; });
+}
+function cardHtml(s){
+  return '<article class="card">' +
+    '<div class="thumb">' +
+      (s.image
+        ? '<img src="' + esc(s.image) + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.remove()">'
+        : '<div class="fallback">' + ICON.monitor + "</div>") +
+      (s.category ? '<span class="cat">' + esc(s.category) + "</span>" : "") +
+    "</div>" +
+    '<div class="body">' +
+      "<h3>" + esc(s.name) + "</h3>" +
+      (s.desc ? '<p class="desc">' + esc(s.desc) + "</p>" : "") +
+      (s.duration ? '<div class="meta">' + ICON.clock + "<span>" + esc(s.duration) + "</span></div>" : "") +
+      '<div class="price-row">' +
+        (s.price > 0
+          ? '<span class="price">' + bdt(s.price) + "</span>" +
+            (s.oldPrice > s.price ? '<span class="old">' + bdt(s.oldPrice) + "</span>" : "")
+          : '<span class="price-note">Price on request</span>') +
+      "</div>" +
+    "</div>" +
+    '<div class="actions">' +
+      '<button type="button" class="btn-book" data-book="' + esc(s.id) + '">' + ICON.calendar + "Book Service</button>" +
+    "</div>" +
+  "</article>";
+}
+function emptyHtml(title, text, icon){
+  return '<div class="empty"><div class="ic">' + (icon || ICON.wrench) + "</div><h3>" + esc(title) +
+    "</h3><p>" + esc(text) + "</p></div>";
+}
+function render(){
+  if (activeTab === "shop"){ renderShop(); return; }
+  var banner = $("banner");
+  banner.classList.remove("show");
+
+  var box = $("content");
+  if (loadError && !services.length){
+    /* A failed load does not mean no services exist — show only the error. */
+    box.innerHTML = emptyHtml("Services could not be loaded", loadError);
+    return;
+  }
+  if (loadError){
+    banner.textContent = loadError;
+    banner.classList.add("show");
+  }
+  if (!loaded){
+    box.innerHTML = '<div class="skeleton-grid">' +
+      '<div class="sk"><div class="ph"></div><div class="ln"></div><div class="ln s"></div></div>'.repeat(6) +
+      "</div>";
+    return;
+  }
+  var list = visibleServices();
+  if (!visibleServices().length){
+    box.innerHTML = emptyHtml("No services added yet",
+      "Our service list is being updated. Please check back soon for Windows install, SSD upgrade and other PC / laptop services.");
+    return;
+  }
+  box.innerHTML = '<div class="grid">' + list.map(cardHtml).join("") + "</div>";
+  Array.prototype.forEach.call(box.querySelectorAll("[data-book]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-book");
+      var svc = services.filter(function(s){ return s.id === id; })[0];
+      if (!svc) return;
+      if (currentUser) openBooking(svc);
+      else if (!authChecked) showToast("Please wait, checking your login...");
+      else { pendingService = svc; openAuth("login"); }
+    });
+  });
+}
+
+
+/* ---------- tabs: Services | Shop ---------- */
+function updateTabChrome(){
+  var isShop = activeTab === "shop";
+  $("tabServices").classList.toggle("on", !isShop);
+  $("tabShop").classList.toggle("on", isShop);
+  $("tabServices").setAttribute("aria-selected", String(!isShop));
+  $("tabShop").setAttribute("aria-selected", String(isShop));
+  $("pageTitle").textContent = isShop ? "Our Shop" : "Our Services";
+  $("subText").textContent = isShop
+    ? "Order products with cash on delivery."
+    : "Choose a service and book online.";
+  $("searchWrap").style.display = isShop ? "" : "none";
+  var input = $("searchInput");
+  if (document.activeElement !== input) input.value = shopQuery;
+}
+function setActiveTab(tab){
+  activeTab = tab === "shop" ? "shop" : "services";
+  updateTabChrome();
+  render();
+}
+
+/* ---------- render: shop products ---------- */
+function visibleProducts(){
+  return products.filter(function(p){ return p.active; });
+}
+function productCardHtml(p){
+  var off = (p.oldPrice > p.price && p.price > 0)
+    ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  var stockHtml = inStock(p)
+    ? '<span class="stock in">In Stock' +
+        (p.stock != null && p.stock <= 5 ? " — only " + p.stock + " left" : "") + "</span>"
+    : '<span class="stock out">Out of Stock</span>';
+  return '<article class="card">' +
+    '<div class="thumb">' +
+      (p.image
+        ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">'
+        : '<div class="fallback">' + ICON.box + "</div>") +
+      (p.category ? '<span class="cat">' + esc(p.category) + "</span>" : "") +
+      (off > 0 ? '<span class="off">-' + off + "%</span>" : "") +
+    "</div>" +
+    '<div class="body">' +
+      "<h3>" + esc(p.name) + "</h3>" +
+      (p.desc ? '<p class="desc">' + esc(p.desc) + "</p>" : "") +
+      stockHtml +
+      '<div class="price-row">' +
+        (p.price > 0
+          ? '<span class="price">' + bdt(p.price) + "</span>" +
+            (p.oldPrice > p.price ? '<span class="old">' + bdt(p.oldPrice) + "</span>" : "")
+          : '<span class="price-note">Price on request</span>') +
+      "</div>" +
+    "</div>" +
+    '<div class="actions">' +
+      (inStock(p)
+        ? '<button type="button" class="btn-book" data-order="' + esc(p.id) + '">' + ICON.bag + "Order Now</button>"
+        : '<button type="button" class="btn-book" disabled>Out of Stock</button>') +
+    "</div>" +
+  "</article>";
+}
+function renderShop(){
+  var banner = $("banner");
+  banner.classList.remove("show");
+  var box = $("content");
+  if (productsError && !products.length){
+    box.innerHTML = emptyHtml("Products could not be loaded", productsError, ICON.box);
+    return;
+  }
+  if (productsError){
+    banner.textContent = productsError;
+    banner.classList.add("show");
+  }
+  if (!productsLoaded){
+    box.innerHTML = '<div class="skeleton-grid">' +
+      '<div class="sk"><div class="ph"></div><div class="ln"></div><div class="ln s"></div></div>'.repeat(6) +
+      "</div>";
+    return;
+  }
+  var list = visibleProducts().filter(function(p){
+    if (shopQuery){
+      var hay = (p.name + " " + p.category + " " + p.desc).toLowerCase();
+      if (hay.indexOf(shopQuery) === -1) return false;
+    }
+    return true;
+  });
+  if (!visibleProducts().length){
+    box.innerHTML = emptyHtml("No products added yet",
+      "Our shop is being updated. Please check back soon for SSD, RAM and other PC / laptop accessories.",
+      ICON.box);
+    return;
+  }
+  if (!list.length){
+    box.innerHTML = emptyHtml("No product found",
+      "No product matches your search. Try another keyword.", ICON.box);
+    return;
+  }
+  box.innerHTML = '<div class="grid">' + list.map(productCardHtml).join("") + "</div>";
+  Array.prototype.forEach.call(box.querySelectorAll("[data-order]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-order");
+      var prod = products.filter(function(p){ return p.id === id; })[0];
+      if (!prod || !inStock(prod)) return;
+      if (currentUser) openOrder(prod);
+      else if (!authChecked) showToast("Please wait, checking your login...");
+      else { pendingProduct = prod; openAuth("login"); }
+    });
+  });
+}
+
+/* ---------- order sheet (cash on delivery) ---------- */
+function deliveryCharge(){
+  var n = Number(settings.deliveryCharge || 0);
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+function openOrder(prod){
+  currentProduct = prod;
+  myBookingsOpen = false;
+  orderQty = 1;
+  $("overlay").setAttribute("aria-label", "Order product");
+
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Order Now</h3>' +
+    "<p>Cash on delivery — pay when you receive the product.</p></div>" +
+    '<button type="button" class="x" id="orderCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+
+    '<div class="svc-summary"><div class="pic">' +
+      (prod.image ? '<img src="' + esc(prod.image) + '" alt="" onerror="this.remove()">' : ICON.box) +
+    '</div><div><div class="t">' + esc(prod.name) + '</div><div class="p">' +
+      (prod.price > 0 ? bdt(prod.price) : "Price on request") +
+      (prod.oldPrice > prod.price ? ' &middot; <span class="old">' + bdt(prod.oldPrice) + "</span>" : "") +
+    "</div></div></div>" +
+
+    '<div class="form-err" id="orderErr"></div>' +
+    '<form id="orderForm" novalidate>' +
+      '<div class="field" id="of-name"><label for="oName">Your Name <span class="req">*</span></label>' +
+        '<input id="oName" type="text" placeholder="e.g. Md. Rahim" autocomplete="name" value="' +
+          esc(profile && profile.name ? profile.name : "") + '">' +
+        '<div class="err">Please enter your name.</div></div>' +
+
+      '<div class="field" id="of-mobile"><label for="oMobile">Mobile Number <span class="req">*</span></label>' +
+        '<input id="oMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' +
+          esc(profile && profile.phone ? profile.phone : "") + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
+
+      '<div class="field" id="of-address"><label for="oAddress">Delivery Address <span class="req">*</span></label>' +
+        '<textarea id="oAddress" placeholder="House, Road, Area, City" autocomplete="street-address"></textarea>' +
+        '<div class="err">Please enter your delivery address.</div></div>' +
+
+      '<div class="field"><label>Quantity</label><div class="qty-row">' +
+        '<div class="qty-ctrl">' +
+          '<button type="button" id="qtyMinus" aria-label="Decrease quantity">&minus;</button>' +
+          '<span class="qv" id="qtyVal">1</span>' +
+          '<button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>' +
+        "</div>" +
+        (prod.stock != null ? '<span class="qty-note">' + prod.stock + " available</span>" : "") +
+      "</div></div>" +
+
+      '<div class="field"><label for="oNote">Note (optional)</label>' +
+        '<input id="oNote" type="text" placeholder="Any note for delivery..."></div>' +
+
+      '<div class="order-summary">' +
+        '<div class="r"><span id="sumLabel">Product price</span><span id="sumSubtotal"></span></div>' +
+        '<div class="r"><span>Delivery charge</span><span id="sumDelivery"></span></div>' +
+        '<div class="r total"><span>Total (Cash on Delivery)</span><span id="sumTotal"></span></div>' +
+      "</div>" +
+
+      '<p class="cod-note">' + ICON.cash + "Pay in cash when the product is delivered to you.</p>" +
+
+      '<button type="submit" class="btn-submit" id="orderSubmitBtn">' + ICON.bag + "Confirm Order</button>" +
+    "</form>"
+  );
+
+  $("orderCloseBtn").addEventListener("click", closeSheet);
+  function paintQty(){
+    var max = prod.stock != null && prod.stock > 0 ? prod.stock : 99;
+    if (orderQty > max) orderQty = max;
+    if (orderQty < 1) orderQty = 1;
+    $("qtyVal").textContent = orderQty;
+    $("qtyMinus").disabled = orderQty <= 1;
+    $("qtyPlus").disabled = orderQty >= max;
+    var subtotal = (prod.price || 0) * orderQty;
+    var charge = deliveryCharge();
+    $("sumLabel").textContent = "Product price (" + bdt(prod.price || 0) + " x " + orderQty + ")";
+    $("sumSubtotal").textContent = bdt(subtotal);
+    $("sumDelivery").innerHTML = charge > 0 ? bdt(charge) : '<span class="free">Free</span>';
+    $("sumTotal").textContent = bdt(subtotal + charge);
+  }
+  $("qtyMinus").addEventListener("click", function(){ orderQty--; paintQty(); });
+  $("qtyPlus").addEventListener("click", function(){ orderQty++; paintQty(); });
+  paintQty();
+  $("orderForm").addEventListener("submit", submitOrder);
+}
+
+function submitOrder(e){
+  e.preventDefault();
+  if (placingOrder || !currentProduct) return;
+  var name = $("oName").value.trim();
+  var mobile = $("oMobile").value.trim();
+  var address = $("oAddress").value.trim();
+  var badName = name.length < 2, badMobile = !validMobile(mobile), badAddress = address.length < 5;
+  setInvalid("of-name", badName);
+  setInvalid("of-mobile", badMobile);
+  setInvalid("of-address", badAddress);
+  if (badName || badMobile || badAddress){
+    (badName ? $("oName") : badMobile ? $("oMobile") : $("oAddress")).focus();
+    return;
+  }
+  if (!currentUser){
+    pendingProduct = currentProduct;
+    openAuth("login");
+    return;
+  }
+  if (!db){
+    showOrderError("Ordering is unavailable right now. Please try again in a moment.");
+    return;
+  }
+  var prod = currentProduct;
+  var accountPhone = (profile && profile.phone) || normalizePhone(mobile);
+  var subtotal = (prod.price || 0) * orderQty;
+  var charge = deliveryCharge();
+  var now = Date.now();
+  var order = {
+    productId: prod.id,
+    productName: prod.name,
+    product: prod.name,
+    unitPrice: prod.price || 0,
+    price: prod.price || 0,
+    quantity: orderQty,
+    qty: orderQty,
+    subtotal: subtotal,
+    deliveryCharge: charge,
+    delivery: charge,
+    total: subtotal + charge,
+    totalPrice: subtotal + charge,
+    uid: currentUser.uid,
+    userId: currentUser.uid,
+    customerName: name,
+    name: name,
+    mobile: normalizePhone(mobile),
+    phone: accountPhone,
+    customerPhone: accountPhone,
+    address: address,
+    deliveryAddress: address,
+    note: $("oNote").value.trim(),
+    paymentMethod: "Cash on Delivery",
+    status: "New",
+    createdAt: now,
+    timestamp: now
+  };
+  placingOrder = true;
+  var btn = $("orderSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending order...";
+  $("orderErr").classList.remove("show");
+
+  db.ref(ROOT + "/orders").push(order).then(function(){
+    placingOrder = false;
+    showOrderSuccess(order);
+  }).catch(function(err){
+    placingOrder = false;
+    btn.disabled = false;
+    btn.innerHTML = ICON.bag + "Confirm Order";
+    showOrderError("Sorry, your order could not be sent. Please check your internet and try again." +
+      (err && err.message ? " (" + err.message + ")" : ""));
+  });
+}
+function showOrderError(msg){
+  var el = $("orderErr");
+  if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+}
+function showOrderSuccess(o){
+  openSheet(
+    '<div class="grab"></div><div class="success">' +
+    '<div class="ring">' + ICON.check + "</div>" +
+    "<h3>Order Successful</h3>" +
+    "<p>Thank you, " + esc(o.customerName) + ". Your order has been received. We will call you on <b>" +
+      esc(o.mobile) + "</b> to confirm delivery.</p>" +
+    '<div class="detail">' +
+      "Product: <b>" + esc(o.productName) + "</b><br>" +
+      "Quantity: <b>" + o.quantity + "</b><br>" +
+      "Delivery charge: <b>" + (o.deliveryCharge > 0 ? bdt(o.deliveryCharge) : "Free") + "</b><br>" +
+      "Total (Cash on Delivery): <b>" + bdt(o.total) + "</b>" +
+      (o.createdAt ? "<br>Ordered on: <b>" + esc(formatBookingDate(o.createdAt)) + "</b>" : "") +
+    "</div>" +
+    '<button type="button" class="btn-submit" id="myOrdersBtn" style="margin-bottom:10px">' + ICON.list + "View My Bookings &amp; Orders</button>" +
+    '<button type="button" class="btn-submit" id="orderDoneBtn">Done</button>' +
+    "</div>"
+  );
+  $("myOrdersBtn").addEventListener("click", openMyBookings);
+  $("orderDoneBtn").addEventListener("click", closeSheet);
+}
+
+/* ---------- booking sheet ---------- */
+function openSheet(html){
+  $("sheet").innerHTML = html;
+  $("overlay").classList.add("open");
+  document.body.classList.add("sheet-open");
+  document.body.style.overflow = "hidden";
+  $("sheet").scrollTop = 0;
+}
+function closeSheet(){
+  $("overlay").classList.remove("open");
+  document.body.classList.remove("sheet-open");
+  document.body.style.overflow = "";
+  current = null; placing = false;
+  currentProduct = null; placingOrder = false;
+  pendingService = null; pendingProduct = null; myBookingsOpen = false; authNotice = "";
+}
+$("overlay").addEventListener("click", function(e){ if (e.target === $("overlay")) closeSheet(); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") closeSheet();
+});
+
+function openBooking(svc){
+  current = svc;
+  myBookingsOpen = false;
+  $("overlay").setAttribute("aria-label", "Book a service");
+  deviceType = /laptop/i.test(svc.category + " " + svc.name) ? "Laptop" : "Laptop";
+
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Book Service</h3>' +
+    "<p>Fill in your details — we will call you to confirm.</p></div>" +
+    '<button type="button" class="x" id="closeBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+
+    '<div class="svc-summary"><div class="pic">' +
+      (svc.image ? '<img src="' + esc(svc.image) + '" alt="" onerror="this.remove()">' : ICON.monitor) +
+    '</div><div><div class="t">' + esc(svc.name) + '</div><div class="p">' +
+      (svc.price > 0 ? bdt(svc.price) : "Price on request") +
+      (svc.duration ? " &middot; " + esc(svc.duration) : "") +
+    "</div></div></div>" +
+
+    '<div class="form-err" id="formErr"></div>' +
+    '<form id="bookForm" novalidate>' +
+      '<div class="field" id="f-name"><label for="inName">Your Name <span class="req">*</span></label>' +
+        '<input id="inName" type="text" placeholder="e.g. Md. Rahim" autocomplete="name" value="' +
+          esc(profile && profile.name ? profile.name : "") + '">' +
+        '<div class="err">Please enter your name.</div></div>' +
+
+      '<div class="field" id="f-mobile"><label for="inMobile">Mobile Number <span class="req">*</span></label>' +
+        '<input id="inMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' +
+          esc(profile && profile.phone ? profile.phone : "") + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
+
+      '<div class="field"><label>Device Type</label><div class="seg">' +
+        '<button type="button" data-device="Laptop">' + ICON.laptop + "Laptop</button>" +
+        '<button type="button" data-device="PC">' + ICON.pc + "PC / Desktop</button>" +
+      "</div></div>" +
+
+      '<div class="field"><label for="inModel">Device Model</label>' +
+        '<input id="inModel" type="text" placeholder="e.g. HP Pavilion 15"></div>' +
+
+      '<div class="field"><label for="inAddress">Address</label>' +
+        '<textarea id="inAddress" placeholder="House, Road, Area, City" autocomplete="street-address"></textarea></div>' +
+
+      '<div class="field"><label for="inProblem">Problem / Note</label>' +
+        '<textarea id="inProblem" placeholder="Describe your problem — e.g. Windows not starting, laptop very slow, need SSD upgrade..."></textarea></div>' +
+
+      '<button type="submit" class="btn-submit" id="submitBtn">' + ICON.calendar + "Confirm Booking</button>" +
+    "</form>"
+  );
+
+  $("closeBtn").addEventListener("click", closeSheet);
+  var segBtns = $("sheet").querySelectorAll("[data-device]");
+  function paintSeg(){
+    Array.prototype.forEach.call(segBtns, function(b){
+      b.classList.toggle("on", b.getAttribute("data-device") === deviceType);
+    });
+  }
+  Array.prototype.forEach.call(segBtns, function(b){
+    b.addEventListener("click", function(){ deviceType = b.getAttribute("data-device"); paintSeg(); });
+  });
+  paintSeg();
+  $("bookForm").addEventListener("submit", submitBooking);
+}
+
+function validMobile(v){ return isValidPhone(v); }
+function setInvalid(id, bad){ $(id).classList.toggle("invalid", !!bad); }
+
+function submitBooking(e){
+  e.preventDefault();
+  if (placing || !current) return;
+  var name = $("inName").value.trim();
+  var mobile = $("inMobile").value.trim();
+  var badName = name.length < 2, badMobile = !validMobile(mobile);
+  setInvalid("f-name", badName);
+  setInvalid("f-mobile", badMobile);
+  if (badName || badMobile){
+    (badName ? $("inName") : $("inMobile")).focus();
+    return;
+  }
+  if (!currentUser){
+    pendingService = current;
+    openAuth("login");
+    return;
+  }
+  if (!db){
+    showFormError("Booking is unavailable right now. Please try again in a moment.");
+    return;
+  }
+  var accountPhone = (profile && profile.phone) || normalizePhone(mobile);
+  var now = Date.now();
+  var booking = {
+    serviceId: current.id,
+    serviceName: current.name,
+    service: current.name,
+    price: current.price || 0,
+    uid: currentUser.uid,
+    userId: currentUser.uid,
+    customerName: name,
+    name: name,
+    mobile: normalizePhone(mobile),
+    phone: accountPhone,
+    customerPhone: accountPhone,
+    address: $("inAddress").value.trim(),
+    deviceType: deviceType,
+    deviceModel: $("inModel").value.trim(),
+    model: $("inModel").value.trim(),
+    problem: $("inProblem").value.trim(),
+    note: $("inProblem").value.trim(),
+    status: "New",
+    createdAt: now,
+    timestamp: now
+  };
+  placing = true;
+  var btn = $("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending booking...";
+  $("formErr").classList.remove("show");
+
+  db.ref(ROOT + "/bookings").push(booking).then(function(){
+    placing = false;
+    showSuccess(booking);
+  }).catch(function(err){
+    placing = false;
+    btn.disabled = false;
+    btn.innerHTML = ICON.calendar + "Confirm Booking";
+    showFormError("Sorry, your booking could not be sent. Please check your internet and try again." +
+      (err && err.message ? " (" + err.message + ")" : ""));
+  });
+}
+function showFormError(msg){
+  var el = $("formErr");
+  if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+}
+function showSuccess(b){
+  openSheet(
+    '<div class="grab"></div><div class="success">' +
+    '<div class="ring">' + ICON.check + "</div>" +
+    "<h3>Booking Successful</h3>" +
+    "<p>Thank you, " + esc(b.customerName) + ". Your booking has been received. We will call you on <b>" +
+      esc(b.mobile) + "</b> to confirm.</p>" +
+    '<div class="detail">' +
+      "Service: <b>" + esc(b.serviceName) + "</b><br>" +
+      (b.price > 0 ? "Price: <b>" + bdt(b.price) + "</b><br>" : "") +
+      "Device: <b>" + esc(b.deviceType) + (b.deviceModel ? " — " + esc(b.deviceModel) : "") + "</b>" +
+      (b.createdAt ? "<br>Booked on: <b>" + esc(formatBookingDate(b.createdAt)) + "</b>" : "") +
+    "</div>" +
+    '<button type="button" class="btn-submit" id="myBookingsBtn" style="margin-bottom:10px">' + ICON.list + "View My Bookings &amp; Orders</button>" +
+    '<button type="button" class="btn-submit" id="doneBtn">Done</button>' +
+    "</div>"
+  );
+  $("myBookingsBtn").addEventListener("click", openMyBookings);
+  $("doneBtn").addEventListener("click", closeSheet);
+}
+
+/* ---------- customer account: mobile number + password ---------- */
+var bookingListenerKey = "";
+
+function renderAccount(){
+  var box = $("accountActions");
+  if (!box) return;
+  if (!authChecked){
+    /* Session may still be restoring from storage — never flash logged-out. */
+    box.classList.remove("logged-in");
+    box.innerHTML = '<button type="button" class="btn-login" disabled aria-busy="true">' +
+      ICON.user + "Checking login...</button>";
+    return;
+  }
+  if (!currentUser){
+    box.classList.remove("logged-in");
+    box.innerHTML = '<button type="button" class="btn-login" id="loginBtn">' + ICON.user + "Login</button>";
+    $("loginBtn").addEventListener("click", function(){ openAuth("login"); });
+    return;
+  }
+  box.classList.add("logged-in");
+  var name = (profile && profile.name) || currentUser.displayName || "Customer";
+  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+  var count = myBookingsList().length + myOrdersList().length;
+  box.innerHTML =
+    '<div class="user-chip"><div class="avatar" aria-hidden="true">' + esc(name.trim().charAt(0).toUpperCase() || "C") + "</div>" +
+    '<div class="user-meta"><div class="n">' + esc(name) + '</div><div class="p">' + esc(phone) + "</div></div></div>" +
+    '<button type="button" class="btn-account primary" id="myBookingsHeadBtn">' + ICON.list +
+      "Bookings &amp; Orders" + (count ? " (" + count + ")" : "") + "</button>" +
+    '<button type="button" class="btn-account" id="logoutBtn">' + ICON.logout + "Logout</button>";
+  $("myBookingsHeadBtn").addEventListener("click", openMyBookings);
+  $("logoutBtn").addEventListener("click", logout);
+}
+
+function openAuth(mode){
+  if (currentUser) return;
+  if (!authChecked){ showToast("Please wait, checking your login..."); return; }
+  authMode = mode === "register" ? "register" : "login";
+  authNotice = pendingService
+    ? "Login with your mobile number and password to book " + pendingService.name + "."
+    : pendingProduct
+      ? "Login with your mobile number and password to order " + pendingProduct.name + "."
+      : "";
+  renderAuth("");
+}
+
+function captureAuthDraft(){
+  var n = $("afName"), p = $("afPhone");
+  if (n) authDraft.name = n.value;
+  if (p) authDraft.phone = p.value;
+}
+
+function renderAuth(errorMsg){
+  var isReg = authMode === "register";
+  $("overlay").setAttribute("aria-label", isReg ? "Create account" : "Login");
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>' + (isReg ? "Create Account" : "Login") + "</h3>" +
+    "<p>" + (isReg
+      ? "Register with your mobile number and a password."
+      : "Login with your mobile number and password.") + "</p></div>" +
+    '<button type="button" class="x" id="authCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+
+    '<div class="auth-tabs" role="tablist">' +
+      '<button type="button" data-auth-tab="login" class="' + (!isReg ? "on" : "") + '">Login</button>' +
+      '<button type="button" data-auth-tab="register" class="' + (isReg ? "on" : "") + '">Register</button>' +
+    "</div>" +
+
+    (authNotice ? '<p class="auth-note">' + esc(authNotice) + "</p>" : "") +
+    '<div class="form-err' + (errorMsg ? " show" : "") + '" id="authErr">' + esc(errorMsg || "") + "</div>" +
+
+    '<form id="authForm" novalidate>' +
+      (isReg
+        ? '<div class="field" id="af-name"><label for="afName">Your Name <span class="req">*</span></label>' +
+          '<input id="afName" type="text" placeholder="e.g. Md. Rahim" autocomplete="name" value="' + esc(authDraft.name) + '">' +
+          '<div class="err">Please enter your name.</div></div>'
+        : "") +
+
+      '<div class="field" id="af-phone"><label for="afPhone">Mobile Number <span class="req">*</span></label>' +
+        '<input id="afPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' + esc(authDraft.phone) + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
+
+      '<div class="field" id="af-pass"><label for="afPass">Password <span class="req">*</span></label>' +
+        '<div class="pass-wrap"><input id="afPass" type="password" placeholder="Enter your password" autocomplete="' +
+          (isReg ? "new-password" : "current-password") + '">' +
+        '<button type="button" class="pass-toggle" data-toggle-pass="afPass">Show</button></div>' +
+        '<div class="err">Password must be at least 6 characters.</div>' +
+        (isReg ? '<div class="hint">At least 6 characters. You will use this password with your mobile number to login.</div>' : "") +
+      "</div>" +
+
+      (isReg
+        ? '<div class="field" id="af-confirm"><label for="afConfirm">Confirm Password <span class="req">*</span></label>' +
+          '<div class="pass-wrap"><input id="afConfirm" type="password" placeholder="Type the password again" autocomplete="new-password">' +
+          '<button type="button" class="pass-toggle" data-toggle-pass="afConfirm">Show</button></div>' +
+          '<div class="err">Passwords do not match.</div></div>'
+        : "") +
+
+      '<button type="submit" class="btn-submit" id="authSubmitBtn">' + ICON.user +
+        (isReg ? "Create Account" : "Login") + "</button>" +
+    "</form>" +
+
+    '<p class="auth-switch">' + (isReg
+      ? 'Already have an account? <button type="button" id="authSwitchBtn">Login</button>'
+      : 'New here? <button type="button" id="authSwitchBtn">Create an account</button>') + "</p>"
+  );
+
+  $("authCloseBtn").addEventListener("click", closeSheet);
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-auth-tab]"), function(btn){
+    btn.addEventListener("click", function(){
+      var mode = btn.getAttribute("data-auth-tab");
+      if (mode === authMode) return;
+      captureAuthDraft();
+      authMode = mode;
+      renderAuth("");
+    });
+  });
+  $("authSwitchBtn").addEventListener("click", function(){
+    captureAuthDraft();
+    authMode = isReg ? "login" : "register";
+    renderAuth("");
+  });
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-toggle-pass]"), function(btn){
+    btn.addEventListener("click", function(){
+      var input = $(btn.getAttribute("data-toggle-pass"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      input.focus();
+    });
+  });
+  $("authForm").addEventListener("submit", submitAuth);
+  if (window.innerWidth > 700){
+    var first = isReg && !authDraft.name ? $("afName") : $("afPhone");
+    if (first) setTimeout(function(){ first.focus(); }, 60);
+  }
+}
+
+function authErrorMessage(err){
+  var code = (err && err.code) || "";
+  if (code === "auth/email-already-in-use")
+    return "This mobile number is already registered. Please login with your password.";
+  if (code === "auth/user-not-found")
+    return "No account found for this mobile number. Please register first.";
+  if (code === "auth/wrong-password")
+    return "Wrong password. Please check your password and try again.";
+  if (code === "auth/invalid-credential" || code === "auth/invalid-login-credentials")
+    return "Wrong password, or no account found for this mobile number. Please check the number and password, or register first.";
+  if (code === "auth/weak-password")
+    return "Password is too weak. Use at least 6 characters.";
+  if (code === "auth/invalid-email")
+    return "Please enter a valid mobile number.";
+  if (code === "auth/network-request-failed")
+    return "Network problem. Check your internet connection and try again.";
+  if (code === "auth/too-many-requests")
+    return "Too many attempts. Please wait a few minutes and try again.";
+  if (code === "auth/operation-not-allowed")
+    return "Login is not enabled right now. Please try again later.";
+  if (code === "auth/user-disabled")
+    return "This account has been disabled.";
+  return "Something went wrong. Please try again.";
+}
+
+/* Keep the customer logged in on this device (browser local persistence).
+   Set on load and again right before every login/register, so the session
+   survives reloads and is never a session-only login. */
+function ensureAuthPersistence(){
+  if (!auth || typeof auth.setPersistence !== "function") return Promise.resolve();
+  return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+}
+
+function submitAuth(e){
+  e.preventDefault();
+  if (authBusy) return;
+  captureAuthDraft();
+  var isReg = authMode === "register";
+  var name = isReg ? $("afName").value.trim() : "";
+  var phone = normalizePhone($("afPhone").value);
+  var pass = $("afPass").value;
+  var badName = isReg && name.length < 2;
+  var badPhone = !isValidPhone(phone);
+  var badPass = pass.length < 6;
+  var badConfirm = isReg && $("afConfirm").value !== pass;
+  if (isReg) setInvalid("af-name", badName);
+  setInvalid("af-phone", badPhone);
+  setInvalid("af-pass", badPass);
+  if (isReg) setInvalid("af-confirm", badConfirm);
+  if (badName || badPhone || badPass || badConfirm){
+    var focusId = badName ? "afName" : badPhone ? "afPhone" : badPass ? "afPass" : "afConfirm";
+    $(focusId).focus();
+    return;
+  }
+  if (!auth){
+    renderAuth("Login is unavailable right now. Please check your internet connection, refresh the page and try again.");
+    return;
+  }
+  authBusy = true;
+  var btn = $("authSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = isReg ? "Creating account..." : "Logging in...";
+  $("authErr").classList.remove("show");
+
+  /* Local persistence first, then login/register — never the other way round. */
+  ensureAuthPersistence().then(function(){
+  if (isReg){
+    auth.createUserWithEmailAndPassword(phoneEmail(phone), pass).then(function(cred){
+      var user = cred.user;
+      profile = { uid:user.uid, name:name, phone:phone, createdAt:Date.now() };
+      var saves = [user.updateProfile({ displayName:name }).catch(function(){})];
+      if (db) saves.push(db.ref(ROOT + "/users/" + user.uid).set({
+        name:name, phone:phone, mobile:phone, createdAt:profile.createdAt
+      }).catch(function(){}));
+      return Promise.all(saves).then(function(){ finishAuth(user, "Account created. Welcome, " + name + "."); });
+    }).catch(function(err){
+      authBusy = false;
+      renderAuth(authErrorMessage(err));
+    });
+  } else {
+    auth.signInWithEmailAndPassword(phoneEmail(phone), pass).then(function(cred){
+      return loadProfile(cred.user).then(function(){
+        var n = (profile && profile.name) || cred.user.displayName || "";
+        finishAuth(cred.user, n ? "Welcome back, " + n + "." : "Login successful.");
+      });
+    }).catch(function(err){
+      authBusy = false;
+      renderAuth(authErrorMessage(err));
+    });
+  }
+  });
+}
+
+function finishAuth(user, message){
+  authBusy = false;
+  authChecked = true;
+  currentUser = user;
+  if (!profile || profile.uid !== user.uid){
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email) };
+  }
+  renderAccount();
+  startBookingListeners();
+  var svc = pendingService;
+  var prod = pendingProduct;
+  pendingService = null;
+  pendingProduct = null;
+  authNotice = "";
+  if (svc) openBooking(svc);
+  else if (prod) openOrder(prod);
+  else { closeSheet(); showToast(message); }
+}
+
+function loadProfile(user){
+  if (!db) return Promise.resolve();
+  return db.ref(ROOT + "/users/" + user.uid).once("value").then(function(snap){
+    if (!currentUser || currentUser.uid !== user.uid) return;
+    var v = snap.val();
+    if (v){
+      profile = {
+        uid:user.uid,
+        name:v.name || user.displayName || (profile && profile.uid === user.uid ? profile.name : "") || "",
+        phone:normalizePhone(v.phone || v.mobile || phoneFromEmail(user.email)),
+        createdAt:v.createdAt || null
+      };
+    } else if (!profile || profile.uid !== user.uid || !profile.name){
+      profile = {
+        uid:user.uid,
+        name:user.displayName || (profile && profile.uid === user.uid ? profile.name : "") || "",
+        phone:phoneFromEmail(user.email)
+      };
+    }
+    renderAccount();
+    startBookingListeners();
+  }).catch(function(){});
+}
+
+function applyAuthUser(user){
+  currentUser = user;
+  if (!profile || profile.uid !== user.uid){
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email) };
+  }
+  renderAccount();
+  startBookingListeners();
+  loadProfile(user);
+}
+
+function clearAuthUser(){
+  stopBookingListeners();
+  currentUser = null;
+  profile = null;
+  renderAccount();
+  if (myBookingsOpen) closeSheet();
+}
+
+function logout(){
+  if (!auth || !currentUser) return;
+  var user = currentUser;
+  stopBookingListeners();
+  auth.signOut().then(function(){
+    showToast("Logged out successfully.");
+  }).catch(function(){
+    applyAuthUser(user);
+    showToast("Could not logout. Please try again.");
+  });
+}
+
+/* ---------- My Bookings ---------- */
+function stopBookingListeners(){
+  bookingRefs.forEach(function(r){ r.off(); });
+  bookingRefs = [];
+  orderRefs.forEach(function(r){ r.off(); });
+  orderRefs = [];
+  bookingListenerKey = "";
+  bookingSources = { uid:{}, phone:{}, mobile:{} };
+  bookingsLoadedSources = {};
+  bookingsError = "";
+  orderSources = { uid:{}, phone:{}, mobile:{} };
+  ordersLoadedSources = {};
+  ordersError = "";
+}
+
+function startBookingListeners(){
+  if (!db || !currentUser) return;
+  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+  var key = currentUser.uid + "|" + phone;
+  if (bookingListenerKey === key && bookingRefs.length) return;
+  stopBookingListeners();
+  bookingListenerKey = key;
+  var queries = [["uid", db.ref(ROOT + "/bookings").orderByChild("uid").equalTo(currentUser.uid)]];
+  if (phone){
+    queries.push(["phone", db.ref(ROOT + "/bookings").orderByChild("phone").equalTo(phone)]);
+    queries.push(["mobile", db.ref(ROOT + "/bookings").orderByChild("mobile").equalTo(phone)]);
+  }
+  queries.forEach(function(pair){
+    var source = pair[0], ref = pair[1];
+    bookingRefs.push(ref);
+    ref.on("value", function(snap){
+      var obj = {};
+      snap.forEach(function(child){ obj[child.key] = child.val() || {}; });
+      bookingSources[source] = obj;
+      bookingsLoadedSources[source] = true;
+      bookingsError = "";
+      renderAccount();
+      if (myBookingsOpen) renderMyBookings();
+    }, function(err){
+      bookingsLoadedSources[source] = true;
+      bookingsError = "Your bookings could not be loaded. Please check your internet connection and try again." +
+        (err && err.message ? " (" + err.message + ")" : "");
+      if (myBookingsOpen) renderMyBookings();
+    });
+  });
+  var orderQueries = [["uid", db.ref(ROOT + "/orders").orderByChild("uid").equalTo(currentUser.uid)]];
+  if (phone){
+    orderQueries.push(["phone", db.ref(ROOT + "/orders").orderByChild("phone").equalTo(phone)]);
+    orderQueries.push(["mobile", db.ref(ROOT + "/orders").orderByChild("mobile").equalTo(phone)]);
+  }
+  orderQueries.forEach(function(pair){
+    var source = pair[0], ref = pair[1];
+    orderRefs.push(ref);
+    ref.on("value", function(snap){
+      var obj = {};
+      snap.forEach(function(child){ obj[child.key] = child.val() || {}; });
+      orderSources[source] = obj;
+      ordersLoadedSources[source] = true;
+      ordersError = "";
+      renderAccount();
+      if (myBookingsOpen) renderMyBookings();
+    }, function(err){
+      ordersLoadedSources[source] = true;
+      ordersError = "Your orders could not be loaded. Please check your internet connection and try again." +
+        (err && err.message ? " (" + err.message + ")" : "");
+      if (myBookingsOpen) renderMyBookings();
+    });
+  });
+}
+
+function myOrdersList(){
+  if (!currentUser) return [];
+  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+  var merged = {};
+  Object.keys(orderSources).forEach(function(source){
+    Object.keys(orderSources[source]).forEach(function(id){
+      merged[id] = orderSources[source][id];
+    });
+  });
+  return Object.keys(merged).map(function(id){
+    var o = merged[id] || {};
+    return { id:id, raw:o, createdAt:Number(o.createdAt || o.timestamp || 0) };
+  }).filter(function(item){
+    var o = item.raw;
+    if (o.uid === currentUser.uid || o.userId === currentUser.uid) return true;
+    if (!phone) return false;
+    return [o.phone, o.mobile, o.customerPhone].some(function(v){
+      return v && normalizePhone(v) === phone;
+    });
+  }).sort(function(a, b){ return b.createdAt - a.createdAt; });
+}
+
+function myBookingsList(){
+  if (!currentUser) return [];
+  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+  var merged = {};
+  Object.keys(bookingSources).forEach(function(source){
+    Object.keys(bookingSources[source]).forEach(function(id){
+      merged[id] = bookingSources[source][id];
+    });
+  });
+  return Object.keys(merged).map(function(id){
+    var b = merged[id] || {};
+    return { id:id, raw:b, createdAt:Number(b.createdAt || b.timestamp || 0) };
+  }).filter(function(item){
+    var b = item.raw;
+    if (b.uid === currentUser.uid || b.userId === currentUser.uid) return true;
+    if (!phone) return false;
+    return [b.phone, b.mobile, b.customerPhone].some(function(v){
+      return v && normalizePhone(v) === phone;
+    });
+  }).sort(function(a, b){ return b.createdAt - a.createdAt; });
+}
+
+function formatBookingDate(ts){
+  if (!ts) return "";
+  var d = new Date(ts);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) +
+    ", " + d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", hour12:true });
+}
+
+function openMyBookings(){
+  if (!authChecked){ showToast("Please wait, checking your login..."); return; }
+  if (!currentUser){ openAuth("login"); return; }
+  myBookingsOpen = true;
+  $("overlay").setAttribute("aria-label", "My Bookings and Orders");
+  startBookingListeners();
+  renderMyBookings();
+}
+
+function renderMyBookings(){
+  if (!myBookingsOpen || !currentUser) return;
+  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+  var list = myBookingsList();
+  var orders = myOrdersList();
+  var expected = phone ? ["uid", "phone", "mobile"] : ["uid"];
+  var loading = expected.some(function(src){
+    return !bookingsLoadedSources[src] || !ordersLoadedSources[src];
+  });
+  var body = "";
+
+  if (bookingsError) body += '<div class="form-err show">' + esc(bookingsError) + "</div>";
+  if (ordersError) body += '<div class="form-err show">' + esc(ordersError) + "</div>";
+
+  if (loading && !list.length && !orders.length && !bookingsError && !ordersError){
+    body += '<div class="bookings-empty"><div class="ic">' + ICON.list + "</div>" +
+      "<h4>Loading your bookings &amp; orders...</h4><p>Please wait a moment.</p></div>";
+  } else if (!list.length && !orders.length && !bookingsError && !ordersError){
+    body += '<div class="bookings-empty"><div class="ic">' + ICON.calendar + "</div>" +
+      "<h4>No bookings or orders yet</h4>" +
+      "<p>Book a service or order a product — it will appear here with its status.</p>" +
+      '<button type="button" class="btn-submit" id="browseServicesBtn" style="margin-bottom:10px">Browse Services</button>' +
+      '<button type="button" class="btn-submit" id="browseShopBtn">Browse Shop</button></div>';
+  } else {
+    /* Service bookings */
+    body += '<h4 class="section-title">' + ICON.wrench + "Service Bookings</h4>";
+    if (!list.length){
+      body += '<p class="section-empty">No service bookings yet.</p>';
+    } else {
+      body += '<div class="booking-list">' + list.map(function(item){
+        var b = item.raw;
+        var status = String(b.status || "New");
+        var statusClass = status.toLowerCase().replace(/[^a-z]/g, "");
+        var price = Number(b.price || 0);
+        var device = [b.deviceType, b.deviceModel || b.model].filter(Boolean).join(" — ");
+        return '<article class="booking-item">' +
+          '<div class="booking-top"><h4>' + esc(b.serviceName || b.service || b.name || "Service") + "</h4>" +
+          '<span class="status ' + esc(statusClass) + '">' +
+            esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span></div>" +
+          '<div class="booking-meta">' +
+            "Price: <b>" + (price > 0 ? bdt(price) : "Price on request") + "</b><br>" +
+            (item.createdAt ? "Booked on: <b>" + esc(formatBookingDate(item.createdAt)) + "</b><br>" : "") +
+            (device ? "Device: <b>" + esc(device) + "</b>" : "") +
+          "</div></article>";
+      }).join("") + "</div>";
+    }
+
+    /* Shop orders */
+    body += '<h4 class="section-title">' + ICON.bag + "Shop Orders</h4>";
+    if (!orders.length){
+      body += '<p class="section-empty">No shop orders yet.</p>';
+    } else {
+      body += '<div class="booking-list">' + orders.map(function(item){
+        var o = item.raw;
+        var status = String(o.status || "New");
+        var statusClass = status.toLowerCase().replace(/[^a-z]/g, "");
+        var qty = Number(o.quantity || o.qty || 1);
+        var total = Number(o.total != null ? o.total : (o.totalPrice || 0));
+        var charge = Number(o.deliveryCharge != null ? o.deliveryCharge : (o.delivery || 0));
+        return '<article class="booking-item">' +
+          '<div class="booking-top"><h4>' + esc(o.productName || o.product || "Product") + "</h4>" +
+          '<span class="status ' + esc(statusClass) + '">' +
+            esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span></div>" +
+          '<div class="booking-meta">' +
+            "Quantity: <b>" + qty + "</b> &middot; Delivery: <b>" +
+              (charge > 0 ? bdt(charge) : "Free") + "</b><br>" +
+            "Total (Cash on Delivery): <b>" + bdt(total) + "</b><br>" +
+            (item.createdAt ? "Ordered on: <b>" + esc(formatBookingDate(item.createdAt)) + "</b>" : "") +
+            (o.address || o.deliveryAddress
+              ? "<br>Address: <b>" + esc(o.address || o.deliveryAddress) + "</b>" : "") +
+          "</div></article>";
+      }).join("") + "</div>";
+    }
+  }
+
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>My Bookings &amp; Orders</h3>' +
+    "<p>" + esc(phone) + "</p></div>" +
+    '<button type="button" class="x" id="bookingsCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+    body
+  );
+  $("bookingsCloseBtn").addEventListener("click", closeSheet);
+  var browse = $("browseServicesBtn");
+  if (browse) browse.addEventListener("click", function(){ closeSheet(); setActiveTab("services"); });
+  var browseShop = $("browseShopBtn");
+  if (browseShop) browseShop.addEventListener("click", function(){ closeSheet(); setActiveTab("shop"); });
+}
+
+/* ---------- search ---------- */
+$("searchInput").addEventListener("input", function(e){
+  shopQuery = e.target.value.trim().toLowerCase();
+  if (activeTab === "shop") render();
+});
+$("tabServices").addEventListener("click", function(){ setActiveTab("services"); });
+$("tabShop").addEventListener("click", function(){ setActiveTab("shop"); });
+
+/* ---------- Firebase ---------- */
+var db = null;
+renderSettings();
+renderAccount();
+render();
+try {
+  /* Distinct app name ("pcCustomer"): this page and the Admin Panel share the
+     same origin and Firebase project, so with the default app name they also
+     shared one Auth session storage — logging into the Admin Panel replaced
+     the customer session (and its guard signed customer accounts out), which
+     looked like an auto-logout here. A named app keeps this page's customer
+     session in its own storage, separate from the Admin Panel's.
+     Note: after this change customers log in once more, then stay logged in. */
+  var app = firebase.initializeApp(firebaseConfig, "pcCustomer");
+  db = app.database();
+
+  if (typeof app.auth === "function"){
+    auth = app.auth();
+    /* Local persistence on load, before listening for the restored session. */
+    authReady = ensureAuthPersistence();
+    authReady.then(function(){
+      auth.onAuthStateChanged(function(user){
+        authChecked = true;
+        if (user) applyAuthUser(user);
+        else clearAuthUser();
+      }, function(){
+        authChecked = true;
+        clearAuthUser();
+      });
+    });
+    /* Safety net only: if the first auth callback never arrives (very poor
+       network), stop showing the loading state so Login stays usable. A
+       restored session arriving later still applies via the listener. */
+    setTimeout(function(){
+      if (!authChecked){ authChecked = true; renderAccount(); }
+    }, 10000);
+  } else {
+    authChecked = true;
+    renderAccount();
+  }
+
+  db.ref(ROOT + "/settings").on("value", function(snap){
+    var v = snap.val() || {};
+    settings.shopName = String(v.shopName || v.name || v.storeName || "").trim();
+    settings.phone = v.phone || v.callNumber || v.mobile || "";
+    settings.whatsapp = v.whatsapp || v.whatsappNumber || v.whatsApp || "";
+    settings.address = v.address || v.location || "";
+    settings.deliveryCharge = Number(
+      v.deliveryCharge != null ? v.deliveryCharge :
+      (v.deliveryFee != null ? v.deliveryFee : 0)) || 0;
+    renderSettings();
+    render();
+  }, function(){ /* settings failed to load; the shop name stays blank */ });
+
+  db.ref(ROOT + "/products").on("value", function(snap){
+    var v = snap.val() || {}, list = [];
+    Object.keys(v).forEach(function(id){ list.push(normProduct(id, v[id])); });
+    list.sort(function(a, b){
+      if (a.order != null && b.order != null) return a.order - b.order;
+      if (a.order != null) return -1;
+      if (b.order != null) return 1;
+      return b.createdAt - a.createdAt;
+    });
+    products = list;
+    productsLoaded = true;
+    productsError = "";
+    if (activeTab === "shop") render();
+  }, function(err){
+    productsLoaded = true;
+    productsError = "Products could not be loaded. Please check your internet connection and refresh the page." +
+      (err && err.message ? " (" + err.message + ")" : "");
+    if (activeTab === "shop") render();
+  });
+
+  db.ref(ROOT + "/services").on("value", function(snap){
+    var v = snap.val() || {}, list = [];
+    Object.keys(v).forEach(function(id){ list.push(norm(id, v[id])); });
+    list.sort(function(a, b){
+      if (a.order != null && b.order != null) return a.order - b.order;
+      if (a.order != null) return -1;
+      if (b.order != null) return 1;
+      return b.createdAt - a.createdAt;
+    });
+    services = list;
+    loaded = true;
+    loadError = "";
+    if (activeTab === "services") render();
+  }, function(err){
+    loaded = true;
+    loadError = "Services could not be loaded. Please check your internet connection and refresh the page." +
+      (err && err.message ? " (" + err.message + ")" : "");
+    if (activeTab === "services") render();
+  });
+} catch (err) {
+  authChecked = true;
+  renderAccount();
+  loaded = true;
+  loadError = "Services could not be loaded right now. Please refresh the page or contact us directly.";
+  render();
+}
+</script>
+</body>
+</html>
