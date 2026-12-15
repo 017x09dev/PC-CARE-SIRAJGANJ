@@ -277,7 +277,6 @@
   /* ---------- Footer ---------- */
   footer{border-top:1px solid var(--line);margin-top:26px;background:var(--surface)}
   .foot{padding-top:22px;padding-bottom:30px;display:flex;flex-direction:column;gap:8px}
-  .foot .name{font-size:15px;font-weight:800}
   .foot .line{font-size:13px;color:var(--muted);font-weight:500;line-height:1.6}
 
   /* ---------- Floating WhatsApp button ---------- */
@@ -489,12 +488,9 @@
   <div id="content"></div>
 </main>
 
-<footer id="pageFooter">
+<footer id="pageFooter" style="display:none">
   <div class="wrap foot">
-    <div>
-      <div class="name">PC CARE SIRAJGANJ</div>
-      <div class="line" id="footAddress"></div>
-    </div>
+    <div class="line" id="footAddress"></div>
   </div>
 </footer>
 
@@ -526,9 +522,12 @@
                                       status "New", with uid + phone of the customer
    pcLaptopService/settings      -> {phone, whatsapp, address, deliveryCharge}
                                       (shop name is fixed: "PC CARE SIRAJGANJ")
-   Telegram notifications are sent only by the Admin Panel while it is open
-   (bot token stays in the admin's browser) — this page never reads a token
-   and never calls Telegram; it only saves orders/bookings to Firebase. */
+   Telegram alerts: after saving an order/booking, this page pings the
+   owner's Cloudflare Worker (TELEGRAM_WORKER_URL below) with only the entry
+   type + id. The worker reads the entry from Firebase, sends the Telegram
+   message server-side (bot token lives only in the worker, never in this
+   page) and stamps telegramSentAt so the Admin Panel does not resend it.
+   Alerts therefore arrive even when the Admin Panel is closed. */
 var firebaseConfig = {
   apiKey: "AIzaSyAPYQ_4g_8mo7MQ5qRxMLidr-BA9AQiXOw",
   authDomain: "dev-hridoy.firebaseapp.com",
@@ -540,6 +539,23 @@ var firebaseConfig = {
   measurementId: "G-SGCC8NWQMF"
 };
 var ROOT = "pcLaptopService";
+
+/* Cloudflare Worker that sends Telegram alerts for new orders/bookings.
+   Only the entry type + Firebase id are sent; the worker fetches the
+   details itself and holds the bot token server-side. */
+var TELEGRAM_WORKER_URL = "https://pc.017x09dev.workers.dev/";
+
+function notifyTelegramWorker(type, id){
+  if (!id || !window.fetch) return;
+  try {
+    fetch(TELEGRAM_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: type, id: id }),
+      keepalive: true
+    }).catch(function(){ /* alert is best-effort; the order/booking is already saved */ });
+  } catch (e) { /* ignore — never block the customer's success screen */ }
+}
 
 /* Fixed shop name on both pages — not customizable from the Admin Panel. */
 var SHOP_NAME = "PC CARE SIRAJGANJ";
@@ -689,7 +705,7 @@ function renderSettings(){
   $("shopName").textContent = SHOP_NAME;
   document.title = SHOP_NAME;
   $("footAddress").textContent = settings.address || "";
-  $("footAddress").style.display = settings.address ? "" : "none";
+  $("pageFooter").style.display = settings.address ? "" : "none";
 
   /* Floating WhatsApp button (bottom-right, both tabs): direct wa.me
      link from the settings WhatsApp number; hidden when none is set. */
@@ -1035,8 +1051,10 @@ function submitOrder(e){
   btn.textContent = "Sending order...";
   $("orderErr").classList.remove("show");
 
-  db.ref(ROOT + "/orders").push(order).then(function(){
+  var orderRef = db.ref(ROOT + "/orders").push(order);
+  orderRef.then(function(){
     placingOrder = false;
+    notifyTelegramWorker("order", orderRef.key);
     showOrderSuccess(order);
   }).catch(function(err){
     placingOrder = false;
@@ -1212,8 +1230,10 @@ function submitBooking(e){
   btn.textContent = "Sending booking...";
   $("formErr").classList.remove("show");
 
-  db.ref(ROOT + "/bookings").push(booking).then(function(){
+  var bookingRef = db.ref(ROOT + "/bookings").push(booking);
+  bookingRef.then(function(){
     placing = false;
+    notifyTelegramWorker("booking", bookingRef.key);
     showSuccess(booking);
   }).catch(function(err){
     placing = false;
