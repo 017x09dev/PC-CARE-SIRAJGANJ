@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title></title>
+<title>PC CARE SIRAJGANJ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,13 +66,13 @@
   }
   .logo svg{width:24px;height:24px}
   .shop{min-width:0;flex:1}
-  .shop h1{margin:0;min-height:1.15em;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shop h1{margin:0;min-height:1.15em;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(max-width:560px){
     .shop h1{font-size:17px}
   }
 
   /* ---------- Account (header) ---------- */
-  .account-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+  .account-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;position:relative}
   .btn-login{
     display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 18px;
     border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);
@@ -81,28 +81,79 @@
   .btn-login svg{width:17px;height:17px;flex:0 0 auto}
   .btn-login:active{transform:scale(.97)}
   .btn-login:disabled{opacity:.6;cursor:default;transform:none}
-  .user-chip{display:flex;align-items:center;gap:9px;min-width:0;max-width:220px}
+
+  /* Logged in: default profile picture + name; tap opens the profile menu. */
+  .profile-wrap{position:relative;min-width:0}
+  .profile-btn{
+    display:flex;align-items:center;gap:9px;min-height:46px;max-width:230px;
+    padding:5px 12px 5px 5px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+    box-shadow:var(--shadow);text-align:left;
+  }
+  .profile-btn:active{transform:scale(.98)}
+  .profile-btn[aria-expanded="true"]{border-color:var(--ink)}
   .avatar{
-    width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--btn);color:var(--btn-ink);
-    display:grid;place-items:center;font-size:15px;font-weight:800;
+    position:relative;
+    width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;
+    background:var(--line);color:var(--muted);
+    display:grid;place-items:center;border:1px solid var(--line-strong);
   }
-  .user-meta{min-width:0;line-height:1.25}
-  .user-meta .n{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .user-meta .p{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .btn-account{
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;
-    border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);
-    font-size:13px;font-weight:800;color:var(--ink-2);white-space:nowrap;
+  .avatar svg{width:26px;height:26px;display:block;margin-top:7px}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .avatar.lg{width:52px;height:52px;flex-basis:52px}
+  .avatar.lg svg{width:38px;height:38px;margin-top:10px}
+  .avatar.xl{width:88px;height:88px;flex-basis:88px}
+  .avatar.xl svg{width:64px;height:64px;margin-top:16px}
+  .profile-name{
+    min-width:0;font-size:13.5px;font-weight:800;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .btn-account svg{width:16px;height:16px;flex:0 0 auto}
-  .btn-account.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
-  .btn-account:active{transform:scale(.97)}
+  .profile-chev{width:16px;height:16px;flex:0 0 16px;color:var(--muted);transition:transform .18s ease}
+  .profile-btn[aria-expanded="true"] .profile-chev{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){.profile-chev{transition:none}}
+
+  .profile-menu{
+    position:absolute;top:calc(100% + 10px);right:0;z-index:50;
+    width:264px;max-width:calc(100vw - 32px);
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow-lg);padding:8px;
+  }
+  .profile-menu[hidden]{display:none}
+  .profile-head{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;min-width:0}
+  .profile-head .meta{min-width:0;line-height:1.3}
+  .profile-head .n{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile-item{
+    display:flex;align-items:center;gap:11px;width:100%;min-height:48px;
+    padding:0 12px;border:0;border-radius:12px;background:transparent;
+    font-size:14px;font-weight:700;color:var(--ink-2);text-align:left;
+  }
+  .profile-item svg{width:19px;height:19px;flex:0 0 19px}
+  .profile-item:hover,.profile-item:active{background:var(--surface-2)}
+  .profile-item .badge{
+    margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:var(--btn);color:var(--btn-ink);font-size:11.5px;font-weight:800;
+    display:grid;place-items:center;
+  }
+  .profile-item.danger{color:var(--danger)}
+  .profile-sep{height:1px;background:var(--line);margin:6px 4px}
+
+  /* Phone: keep shop name + profile on one tidy row. */
   @media(max-width:700px){
-    .head{flex-wrap:wrap}
-    .account-actions{order:3;width:100%}
-    .account-actions .btn-login{flex:1;min-height:44px}
-    .user-chip{flex:1;max-width:none}
-    .btn-account{padding:0 11px;font-size:12.5px}
+    .head{gap:9px;padding-top:10px;padding-bottom:10px}
+    .logo{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+    .logo svg{width:21px;height:21px}
+    .shop h1{font-size:14.5px}
+    .btn-login{min-height:40px;padding:0 15px;font-size:13px}
+    .profile-btn{max-width:158px;min-height:44px;gap:7px;padding-right:9px}
+    .avatar{width:34px;height:34px;flex-basis:34px}
+    .avatar svg{width:24px;height:24px}
+    .profile-name{font-size:12.5px;max-width:76px}
+    .profile-menu{width:252px}
+  }
+  @media(max-width:380px){
+    .shop h1{font-size:13.5px}
+    .profile-btn{max-width:132px}
+    .profile-name{max-width:54px}
   }
 
   /* ---------- Main tabs: Services | Shop ---------- */
@@ -330,6 +381,14 @@
   .field .hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:6px}
   .auth-switch{margin-top:16px;text-align:center;font-size:13.5px;color:var(--muted);font-weight:500}
   .auth-switch button{border:0;background:none;padding:4px 2px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  /* Edit Profile: profile photo + name */
+  .edit-photo{display:flex;flex-direction:column;align-items:center;gap:11px;margin:2px 0 15px}
+  .photo-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--line-strong);background:var(--surface);font-size:13px;font-weight:800;color:var(--ink)}
+  .btn-outline svg{width:16px;height:16px}
+  .btn-outline:active{transform:scale(.98)}
+  .btn-outline.danger{color:var(--danger)}
+  .field input:disabled{opacity:.65;background:var(--surface-2)}
   .qty-row{display:flex;align-items:center;gap:12px}
   .qty-ctrl{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;background:var(--surface)}
   .qty-ctrl button{width:42px;min-height:42px;border:0;background:var(--surface-2);font-size:20px;font-weight:800;color:var(--ink)}
@@ -400,7 +459,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>
     </div>
     <div class="shop">
-      <h1 id="shopName"></h1>
+      <h1 id="shopName">PC CARE SIRAJGANJ</h1>
     </div>
     <div class="account-actions" id="accountActions"></div>
   </div>
@@ -430,9 +489,10 @@
   <div id="content"></div>
 </main>
 
-<footer id="pageFooter" style="display:none">
+<footer id="pageFooter">
   <div class="wrap foot">
     <div>
+      <div class="name">PC CARE SIRAJGANJ</div>
       <div class="line" id="footAddress"></div>
     </div>
   </div>
@@ -454,14 +514,18 @@
                                       active:false = hidden from this page (admin Hide / Show)
    pcLaptopService/bookings/{id} -> customer bookings written from this page, status "New",
                                       with uid + phone of the logged-in customer
-   pcLaptopService/users/{uid}   -> customer profile {name, phone, createdAt}
+   pcLaptopService/users/{uid}   -> customer profile {name, phone, photo, createdAt}
+                                      (photo = square JPEG data URL set via Edit Profile)
                                       (login = mobile number + password via Firebase Auth
-                                       email/password with a synthetic email)
+                                       email/password with a synthetic email; Edit Profile
+                                       can change the number — the new number becomes the
+                                       login ID, same password, bookings/orders kept)
    pcLaptopService/products/{id} -> shop products {name, price, oldPrice, image, desc,
                                       category, stock, active} (active:false = hidden)
    pcLaptopService/orders/{id}   -> cash-on-delivery shop orders written from this page,
                                       status "New", with uid + phone of the customer
-   pcLaptopService/settings      -> {shopName, phone, whatsapp, address, deliveryCharge}
+   pcLaptopService/settings      -> {phone, whatsapp, address, deliveryCharge}
+                                      (shop name is fixed: "PC CARE SIRAJGANJ")
    Telegram notifications are sent only by the Admin Panel while it is open
    (bot token stays in the admin's browser) — this page never reads a token
    and never calls Telegram; it only saves orders/bookings to Firebase. */
@@ -477,9 +541,9 @@ var firebaseConfig = {
 };
 var ROOT = "pcLaptopService";
 
-/* shopName starts blank on purpose: the header must never flash a
-   default name before the Admin Panel custom name loads from settings. */
-var settings = { shopName:"", phone:"", whatsapp:"", address:"", deliveryCharge:0 };
+/* Fixed shop name on both pages — not customizable from the Admin Panel. */
+var SHOP_NAME = "PC CARE SIRAJGANJ";
+var settings = { shopName:SHOP_NAME, phone:"", whatsapp:"", address:"", deliveryCharge:0 };
 var activeTab = "services";
 var services = [], loaded = false, loadError = "";
 var products = [], productsLoaded = false, productsError = "";
@@ -498,6 +562,8 @@ var bookingsLoadedSources = {};
 var orderRefs = [], orderSources = { uid:{}, phone:{}, mobile:{} };
 var ordersLoadedSources = {}, ordersError = "";
 var toastTimer = null;
+var profileMenuOpen = false, changingPassword = false;
+var editDraftPhoto = "", savingProfile = false, editOriginalPhone = "";
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
@@ -523,10 +589,14 @@ var ICON = {
   wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-3 3-2.4-.6-.6-2.4z"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
   logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
+  chevron:'<svg class="profile-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>',
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
   bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 10.5V6a3 3 0 0 1 6 0v4.5"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9z"/><path d="M3 7.5l9 4.8 9-4.8M12 12.3v9"/></svg>',
-  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>'
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5a2.8 2.8 0 0 1 4 4L8.5 20H4v-4.5z"/><path d="m14.5 6 3.5 3.5"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>'
 };
 
 /* ---------- phone helpers ---------- */
@@ -616,19 +686,17 @@ function inStock(p){ return p.stock == null || p.stock > 0; }
 
 /* ---------- render: settings ---------- */
 function renderSettings(){
-  /* Blank until the admin-set name arrives; blank too if none is set. */
-  $("shopName").textContent = settings.shopName || "";
-  document.title = settings.shopName || "";
+  $("shopName").textContent = SHOP_NAME;
+  document.title = SHOP_NAME;
   $("footAddress").textContent = settings.address || "";
-
-  $("pageFooter").style.display = settings.address ? "" : "none";
+  $("footAddress").style.display = settings.address ? "" : "none";
 
   /* Floating WhatsApp button (bottom-right, both tabs): direct wa.me
      link from the settings WhatsApp number; hidden when none is set. */
   var floatNum = whatsappNumberOnly(), floatBtn = $("waFloat");
   if (floatNum){
     floatBtn.href = "https://wa.me/" + floatNum +
-      "?text=" + encodeURIComponent("Hello, I need PC/Laptop service.");
+      "?text=" + encodeURIComponent("Hello " + SHOP_NAME + ", I need PC/Laptop service.");
     floatBtn.classList.add("show");
     document.body.classList.add("has-wa-float");
   } else {
@@ -1022,7 +1090,9 @@ function closeSheet(){
 }
 $("overlay").addEventListener("click", function(e){ if (e.target === $("overlay")) closeSheet(); });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape") closeSheet();
+  if (e.key !== "Escape") return;
+  if (profileMenuOpen) closeProfileMenu();
+  else closeSheet();
 });
 
 function openBooking(svc){
@@ -1181,17 +1251,36 @@ function showSuccess(b){
 /* ---------- customer account: mobile number + password ---------- */
 var bookingListenerKey = "";
 
+/* Profile picture: the customer's uploaded photo when set, otherwise the
+   default silhouette (kept underneath so a broken photo falls back to it). */
+function avatarHtml(size, photo){
+  var cls = size === "xl" ? " xl" : (size ? " lg" : "");
+  var src = photo != null ? photo : ((profile && profile.photo) || "");
+  return '<span class="avatar' + cls + '" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.3"/>' +
+    '<path d="M3.2 21.5a9 9 0 0 1 17.6 0z"/></svg>' +
+    (src ? '<img src="' + esc(src) + '" alt="" onerror="this.remove()">' : "") +
+    "</span>";
+}
+function closeProfileMenu(){
+  if (!profileMenuOpen) return;
+  profileMenuOpen = false;
+  renderAccount();
+}
+
 function renderAccount(){
   var box = $("accountActions");
   if (!box) return;
   if (!authChecked){
     /* Session may still be restoring from storage — never flash logged-out. */
+    profileMenuOpen = false;
     box.classList.remove("logged-in");
     box.innerHTML = '<button type="button" class="btn-login" disabled aria-busy="true">' +
-      ICON.user + "Checking login...</button>";
+      ICON.user + "Checking...</button>";
     return;
   }
   if (!currentUser){
+    profileMenuOpen = false;
     box.classList.remove("logged-in");
     box.innerHTML = '<button type="button" class="btn-login" id="loginBtn">' + ICON.user + "Login</button>";
     $("loginBtn").addEventListener("click", function(){ openAuth("login"); });
@@ -1199,16 +1288,475 @@ function renderAccount(){
   }
   box.classList.add("logged-in");
   var name = (profile && profile.name) || currentUser.displayName || "Customer";
-  var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
   var count = myBookingsList().length + myOrdersList().length;
   box.innerHTML =
-    '<div class="user-chip"><div class="avatar" aria-hidden="true">' + esc(name.trim().charAt(0).toUpperCase() || "C") + "</div>" +
-    '<div class="user-meta"><div class="n">' + esc(name) + '</div><div class="p">' + esc(phone) + "</div></div></div>" +
-    '<button type="button" class="btn-account primary" id="myBookingsHeadBtn">' + ICON.list +
-      "Bookings &amp; Orders" + (count ? " (" + count + ")" : "") + "</button>" +
-    '<button type="button" class="btn-account" id="logoutBtn">' + ICON.logout + "Logout</button>";
-  $("myBookingsHeadBtn").addEventListener("click", openMyBookings);
-  $("logoutBtn").addEventListener("click", logout);
+    '<div class="profile-wrap">' +
+      '<button type="button" class="profile-btn" id="profileBtn" aria-haspopup="menu" aria-expanded="' +
+        (profileMenuOpen ? "true" : "false") + '" aria-label="Profile menu for ' + esc(name) + '">' +
+        avatarHtml(false) +
+        '<span class="profile-name">' + esc(name) + "</span>" +
+        ICON.chevron +
+      "</button>" +
+      '<div class="profile-menu" id="profileMenu" role="menu"' + (profileMenuOpen ? "" : " hidden") + ">" +
+        '<div class="profile-head">' + avatarHtml(true) +
+          '<div class="meta"><div class="n">' + esc(name) + "</div></div>" +
+        "</div>" +
+        '<button type="button" class="profile-item" id="menuMyOrders" role="menuitem">' + ICON.bag +
+          "My Orders" + (count ? '<span class="badge">' + count + "</span>" : "") + "</button>" +
+        '<button type="button" class="profile-item" id="menuEditDetails" role="menuitem">' + ICON.edit +
+          "Edit Profile</button>" +
+        '<button type="button" class="profile-item" id="menuChangePass" role="menuitem">' + ICON.lock +
+          "Change Password</button>" +
+        '<div class="profile-sep"></div>' +
+        '<button type="button" class="profile-item danger" id="menuLogout" role="menuitem">' + ICON.logout +
+          "Logout</button>" +
+      "</div>" +
+    "</div>";
+  $("profileBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    profileMenuOpen = !profileMenuOpen;
+    renderAccount();
+  });
+  $("menuMyOrders").addEventListener("click", function(){
+    profileMenuOpen = false;
+    renderAccount();
+    openMyBookings();
+  });
+  $("menuEditDetails").addEventListener("click", function(){
+    profileMenuOpen = false;
+    renderAccount();
+    openEditDetails();
+  });
+  $("menuChangePass").addEventListener("click", function(){
+    profileMenuOpen = false;
+    renderAccount();
+    openChangePassword();
+  });
+  $("menuLogout").addEventListener("click", function(){
+    profileMenuOpen = false;
+    logout();
+  });
+}
+/* Tap anywhere outside the profile button/menu closes the menu. */
+document.addEventListener("click", function(e){
+  if (!profileMenuOpen) return;
+  if (e.target.closest && e.target.closest(".profile-wrap")) return;
+  closeProfileMenu();
+});
+
+/* ---------- edit profile: name + mobile number + profile photo ---------- */
+function openEditDetails(){
+  if (!currentUser){ openAuth("login"); return; }
+  myBookingsOpen = false;
+  savingProfile = false;
+  editDraftPhoto = (profile && profile.photo) || "";
+  var name = (profile && profile.name) || currentUser.displayName || "";
+  /* The login number is the one inside the synthetic auth email. */
+  var phone = phoneFromEmail(currentUser.email) || (profile && profile.phone) || "";
+  editOriginalPhone = phone;
+  $("overlay").setAttribute("aria-label", "Edit Profile");
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Edit Profile</h3>' +
+    "<p>Update your name, mobile number and profile picture.</p></div>" +
+    '<button type="button" class="x" id="edCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+    '<div class="form-err" id="edErr"></div>' +
+    '<form id="edForm" novalidate>' +
+      '<div class="edit-photo">' +
+        '<div id="edPhotoPreview"></div>' +
+        '<div class="photo-actions">' +
+          '<button type="button" class="btn-outline" id="edChangePhoto">' + ICON.camera +
+            '<span id="edChangePhotoLabel">Change Photo</span></button>' +
+          '<button type="button" class="btn-outline danger" id="edRemovePhoto">Remove Photo</button>' +
+        "</div>" +
+        '<input type="file" id="edPhotoInput" accept="image/*" hidden>' +
+      "</div>" +
+      '<div class="field" id="ed-name"><label for="edName">Your Name <span class="req">*</span></label>' +
+        '<input id="edName" type="text" placeholder="Enter your name" autocomplete="name" value="' + esc(name) + '">' +
+        '<div class="err">Please enter your name.</div></div>' +
+      '<div class="field" id="ed-phone"><label for="edPhone">Mobile Number <span class="req">*</span></label>' +
+        '<input id="edPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' + esc(phone) + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div>' +
+        '<div class="hint">This is your login number. If you change it, login with the new number from then on.</div></div>' +
+      '<div class="field" id="ed-pass" style="display:none"><label for="edPass">Current Password <span class="req">*</span></label>' +
+        '<div class="pass-wrap"><input id="edPass" type="password" placeholder="Enter your current password" autocomplete="current-password">' +
+        '<button type="button" class="pass-toggle" data-toggle-pass="edPass">Show</button></div>' +
+        '<div class="err">Please enter your current password to confirm the new number.</div>' +
+        '<div class="hint">Needed only to confirm your new mobile number. Your password stays the same.</div></div>' +
+      '<button type="submit" class="btn-submit" id="edSubmitBtn">' + ICON.check + "Save Changes</button>" +
+    "</form>"
+  );
+  renderEditPhotoPreview();
+  $("edCloseBtn").addEventListener("click", closeSheet);
+  $("edChangePhoto").addEventListener("click", function(){ $("edPhotoInput").click(); });
+  $("edRemovePhoto").addEventListener("click", function(){
+    editDraftPhoto = "";
+    renderEditPhotoPreview();
+  });
+  $("edPhotoInput").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    processProfilePhoto(file, function(dataUrl){
+      editDraftPhoto = dataUrl;
+      $("edErr").classList.remove("show");
+      renderEditPhotoPreview();
+    }, function(msg){
+      var el = $("edErr");
+      if (el){ el.textContent = msg; el.classList.add("show"); }
+    });
+  });
+  /* Changing the number needs the current password — ask for it only then. */
+  $("edPhone").addEventListener("input", function(){
+    var changed = normalizePhone(this.value) !== editOriginalPhone;
+    $("ed-pass").style.display = changed ? "" : "none";
+    if (!changed) setInvalid("ed-pass", false);
+  });
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-toggle-pass]"), function(btn){
+    btn.addEventListener("click", function(){
+      var input = $(btn.getAttribute("data-toggle-pass"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      input.focus();
+    });
+  });
+  $("edForm").addEventListener("submit", submitEditDetails);
+}
+
+function renderEditPhotoPreview(){
+  var box = $("edPhotoPreview");
+  if (!box) return;
+  box.innerHTML = avatarHtml("xl", editDraftPhoto);
+  var rm = $("edRemovePhoto");
+  if (rm) rm.style.display = editDraftPhoto ? "" : "none";
+  var label = $("edChangePhotoLabel");
+  if (label) label.textContent = editDraftPhoto ? "Change Photo" : "Add Photo";
+}
+
+/* Center-crop the chosen photo to a square and compress it, so the saved
+   profile picture is small and shows in the same round/square size everywhere. */
+function processProfilePhoto(file, onDone, onError){
+  if (!file) return;
+  if (file.type && file.type.indexOf("image/") !== 0){
+    onError("Please choose an image file.");
+    return;
+  }
+  var reader = new FileReader();
+  reader.onerror = function(){ onError("That photo could not be read. Please try another one."); };
+  reader.onload = function(){
+    var img = new Image();
+    img.onerror = function(){ onError("That photo could not be read. Please try another one."); };
+    img.onload = function(){
+      try{
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var side = Math.min(w, h);
+        if (!side) throw new Error("bad image");
+        var size = 400;
+        var canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+        onDone(canvas.toDataURL("image/jpeg", 0.85));
+      }catch(err){
+        onError("That photo could not be processed. Please try another one.");
+      }
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitEditDetails(e){
+  e.preventDefault();
+  if (savingProfile || !currentUser) return;
+  var name = $("edName").value.trim();
+  var newPhone = normalizePhone($("edPhone").value);
+  var oldPhone = editOriginalPhone || phoneFromEmail(currentUser.email);
+  var phoneChanged = !!oldPhone && newPhone !== oldPhone;
+  var password = $("edPass") ? $("edPass").value : "";
+  var badName = name.length < 2;
+  var badPhone = !isValidPhone(newPhone);
+  var badPass = phoneChanged && !password;
+  setInvalid("ed-name", badName);
+  setInvalid("ed-phone", badPhone);
+  setInvalid("ed-pass", badPass);
+  if (badName || badPhone || badPass){
+    (badName ? $("edName") : badPhone ? $("edPhone") : $("edPass")).focus();
+    return;
+  }
+  if (!db || (phoneChanged && !auth)){
+    var noDb = $("edErr");
+    if (noDb){
+      noDb.textContent = "Could not save right now. Please check your internet connection and try again.";
+      noDb.classList.add("show");
+    }
+    return;
+  }
+  savingProfile = true;
+  var btn = $("edSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = phoneChanged ? "Changing number..." : "Saving...";
+  $("edErr").classList.remove("show");
+
+  var user = currentUser;
+  var photo = editDraftPhoto;
+  if (phoneChanged){
+    changeMobileNumber(user, oldPhone, newPhone, password, name, photo);
+    return;
+  }
+  var update = { name:name, photo:photo, updatedAt:Date.now() };
+  if (oldPhone){ update.phone = oldPhone; update.mobile = oldPhone; }
+  db.ref(ROOT + "/users/" + user.uid).update(update).then(function(){
+    user.updateProfile({ displayName:name }).catch(function(){});
+    editProfileDone(user.uid, name, oldPhone, photo, false);
+  }).catch(function(){
+    editProfileFail("Your details could not be saved. Please check your internet connection and try again.");
+  });
+}
+
+function editProfileFail(msg){
+  savingProfile = false;
+  var btn = $("edSubmitBtn");
+  if (btn){ btn.disabled = false; btn.innerHTML = ICON.check + "Save Changes"; }
+  var el = $("edErr");
+  if (el){ el.textContent = msg; el.classList.add("show"); }
+}
+
+function editProfileDone(uid, name, phone, photo, numberChanged){
+  savingProfile = false;
+  profile = {
+    uid:uid, name:name, phone:phone, photo:photo,
+    createdAt:(profile && profile.createdAt) || null
+  };
+  if (phone) authDraft.phone = phone;
+  renderAccount();
+  startBookingListeners();
+  closeSheet();
+  showToast(numberChanged
+    ? "Mobile number changed. Login with " + phone + " from now on."
+    : "Profile updated successfully.");
+}
+
+function numberChangeErrorMessage(err){
+  var code = (err && err.code) || "";
+  if (code === "auth/wrong-password" || code === "auth/invalid-credential" ||
+      code === "auth/invalid-login-credentials")
+    return "Current password is wrong. Please check it and try again.";
+  if (code === "auth/email-already-in-use")
+    return "This mobile number is already registered to another account. Please use a different number.";
+  if (code === "auth/too-many-requests")
+    return "Too many attempts. Please wait a few minutes and try again.";
+  if (code === "auth/network-request-failed")
+    return "Network problem. Check your internet connection and try again.";
+  if (code === "auth/requires-recent-login")
+    return "Please logout, login again, then change your number.";
+  return "Your mobile number could not be changed. Please try again.";
+}
+
+/* Change the login number: the synthetic auth email carries the number, so
+   changing the email makes the new number the login ID (same password). */
+function changeMobileNumber(user, oldPhone, newPhone, password, name, photo){
+  var credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+  user.reauthenticateWithCredential(credential).then(function(){
+    return user.updateEmail(phoneEmail(newPhone));
+  }).then(function(){
+    return db.ref(ROOT + "/users/" + user.uid).update({
+      name:name, phone:newPhone, mobile:newPhone, photo:photo, updatedAt:Date.now()
+    }).catch(function(){});
+  }).then(function(){
+    user.updateProfile({ displayName:name }).catch(function(){});
+    editProfileDone(user.uid, name, newPhone, photo, true);
+  }).catch(function(err){
+    if (((err && err.code) || "") === "auth/operation-not-allowed"){
+      /* Firebase projects with email-enumeration protection refuse a direct
+         email change and want a verification mail first — impossible for the
+         synthetic login email — so move the account to the new number. */
+      migrateMobileNumber(user, oldPhone, newPhone, password, name, photo);
+      return;
+    }
+    editProfileFail(numberChangeErrorMessage(err));
+  });
+}
+
+/* Fallback account move: create the account under the new number with the
+   same password (on a separate Firebase app, so this page's session is not
+   disturbed), copy the profile, re-link bookings/orders to the new uid,
+   sign in with the new number, then delete the old-number account so only
+   the new number can login. */
+var numberChangeAuth = null;
+function getNumberChangeAuth(){
+  if (numberChangeAuth) return numberChangeAuth;
+  var app2;
+  try { app2 = firebase.app("pcCustomerNumberChange"); }
+  catch (e) { app2 = firebase.initializeApp(firebaseConfig, "pcCustomerNumberChange"); }
+  numberChangeAuth = app2.auth();
+  return numberChangeAuth;
+}
+
+function relinkEntries(collection, oldUid, newUid, oldPhone){
+  var base = db.ref(ROOT + "/" + collection);
+  var queries = [
+    base.orderByChild("uid").equalTo(oldUid),
+    base.orderByChild("phone").equalTo(oldPhone),
+    base.orderByChild("mobile").equalTo(oldPhone)
+  ];
+  return Promise.all(queries.map(function(q){ return q.once("value"); })).then(function(snaps){
+    var updates = {};
+    snaps.forEach(function(snap){
+      snap.forEach(function(child){
+        var v = child.val() || {};
+        if (v.uid && v.uid !== oldUid) return; /* someone else's entry */
+        updates[ROOT + "/" + collection + "/" + child.key + "/uid"] = newUid;
+        if (v.userId === oldUid)
+          updates[ROOT + "/" + collection + "/" + child.key + "/userId"] = newUid;
+      });
+    });
+    if (!Object.keys(updates).length) return null;
+    return db.ref().update(updates);
+  });
+}
+
+function migrateMobileNumber(user, oldPhone, newPhone, password, name, photo){
+  var auth2 = getNumberChangeAuth();
+  var createdAt = (profile && profile.createdAt) || Date.now();
+  var newUser = null;
+  auth2.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){})
+  .then(function(){ return auth2.createUserWithEmailAndPassword(phoneEmail(newPhone), password); })
+  .then(function(cred){
+    newUser = cred.user;
+    return db.ref(ROOT + "/users/" + newUser.uid).set({
+      name:name, phone:newPhone, mobile:newPhone, photo:photo,
+      createdAt:createdAt, updatedAt:Date.now()
+    });
+  })
+  .then(function(){ return newUser.updateProfile({ displayName:name }).catch(function(){}); })
+  .then(function(){
+    return Promise.all([
+      relinkEntries("bookings", user.uid, newUser.uid, oldPhone),
+      relinkEntries("orders", user.uid, newUser.uid, oldPhone)
+    ]).catch(function(){});
+  })
+  .then(function(){ return auth2.signOut().catch(function(){}); })
+  .then(function(){ return ensureAuthPersistence(); })
+  .then(function(){ return auth.signInWithEmailAndPassword(phoneEmail(newPhone), password); })
+  .then(function(cred){
+    currentUser = cred.user;
+    /* Remove the old-number account so only the new number can login. */
+    return auth2.signInWithEmailAndPassword(phoneEmail(oldPhone), password)
+      .then(function(oldCred){ return oldCred.user.delete(); })
+      .then(function(){ return db.ref(ROOT + "/users/" + user.uid).remove(); })
+      .catch(function(){})
+      .then(function(){ return auth2.signOut().catch(function(){}); });
+  })
+  .then(function(){ editProfileDone(newUser.uid, name, newPhone, photo, true); })
+  .catch(function(err){
+    if (newUser && currentUser && currentUser.uid === newUser.uid){
+      editProfileDone(newUser.uid, name, newPhone, photo, true);
+      return;
+    }
+    if (newUser){
+      /* The new-number account already exists with the same password. */
+      editProfileFail("Your new number is ready. Please logout and login with " +
+        newPhone + " using your same password.");
+      return;
+    }
+    editProfileFail(numberChangeErrorMessage(err));
+  });
+}
+
+/* ---------- change password ---------- */
+function openChangePassword(){
+  if (!currentUser){ openAuth("login"); return; }
+  myBookingsOpen = false;
+  changingPassword = false;
+  $("overlay").setAttribute("aria-label", "Change Password");
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Change Password</h3>' +
+    "<p>Enter your current password, then choose a new one.</p></div>" +
+    '<button type="button" class="x" id="cpCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
+    '<div class="form-err" id="cpErr"></div>' +
+    '<form id="cpForm" novalidate>' +
+      '<div class="field" id="cp-current"><label for="cpCurrent">Current Password <span class="req">*</span></label>' +
+        '<div class="pass-wrap"><input id="cpCurrent" type="password" placeholder="Enter your current password" autocomplete="current-password">' +
+        '<button type="button" class="pass-toggle" data-toggle-pass="cpCurrent">Show</button></div>' +
+        '<div class="err">Please enter your current password.</div></div>' +
+      '<div class="field" id="cp-new"><label for="cpNew">New Password <span class="req">*</span></label>' +
+        '<div class="pass-wrap"><input id="cpNew" type="password" placeholder="At least 6 characters" autocomplete="new-password">' +
+        '<button type="button" class="pass-toggle" data-toggle-pass="cpNew">Show</button></div>' +
+        '<div class="err">New password must be at least 6 characters and different from the current one.</div></div>' +
+      '<div class="field" id="cp-confirm"><label for="cpConfirm">Confirm New Password <span class="req">*</span></label>' +
+        '<div class="pass-wrap"><input id="cpConfirm" type="password" placeholder="Type the new password again" autocomplete="new-password">' +
+        '<button type="button" class="pass-toggle" data-toggle-pass="cpConfirm">Show</button></div>' +
+        '<div class="err">Passwords do not match.</div></div>' +
+      '<button type="submit" class="btn-submit" id="cpSubmitBtn">' + ICON.lock + "Change Password</button>" +
+    "</form>"
+  );
+  $("cpCloseBtn").addEventListener("click", closeSheet);
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-toggle-pass]"), function(btn){
+    btn.addEventListener("click", function(){
+      var input = $(btn.getAttribute("data-toggle-pass"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      input.focus();
+    });
+  });
+  $("cpForm").addEventListener("submit", submitChangePassword);
+}
+
+function submitChangePassword(e){
+  e.preventDefault();
+  if (changingPassword || !currentUser || !auth) return;
+  var current = $("cpCurrent").value;
+  var next = $("cpNew").value;
+  var badCurrent = !current;
+  var badNew = next.length < 6 || next === current;
+  var badConfirm = $("cpConfirm").value !== next;
+  setInvalid("cp-current", badCurrent);
+  setInvalid("cp-new", badNew);
+  setInvalid("cp-confirm", badConfirm);
+  if (badCurrent || badNew || badConfirm){
+    (badCurrent ? $("cpCurrent") : badNew ? $("cpNew") : $("cpConfirm")).focus();
+    return;
+  }
+  changingPassword = true;
+  var btn = $("cpSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Changing password...";
+  $("cpErr").classList.remove("show");
+
+  var user = currentUser;
+  var credential = firebase.auth.EmailAuthProvider.credential(user.email, current);
+  user.reauthenticateWithCredential(credential)
+    .then(function(){ return user.updatePassword(next); })
+    .then(function(){
+      changingPassword = false;
+      closeSheet();
+      showToast("Password changed successfully.");
+    })
+    .catch(function(err){
+      changingPassword = false;
+      btn.disabled = false;
+      btn.innerHTML = ICON.lock + "Change Password";
+      var code = (err && err.code) || "";
+      var msg = (code === "auth/wrong-password" || code === "auth/invalid-credential" ||
+                 code === "auth/invalid-login-credentials")
+        ? "Current password is wrong. Please check it and try again."
+        : code === "auth/weak-password"
+          ? "New password is too weak. Use at least 6 characters."
+          : code === "auth/too-many-requests"
+            ? "Too many attempts. Please wait a few minutes and try again."
+            : code === "auth/network-request-failed"
+              ? "Network problem. Check your internet connection and try again."
+              : "Password could not be changed. Please try again.";
+      var el = $("cpErr");
+      if (el){ el.textContent = msg; el.classList.add("show"); }
+    });
 }
 
 function openAuth(mode){
@@ -1383,7 +1931,7 @@ function submitAuth(e){
   if (isReg){
     auth.createUserWithEmailAndPassword(phoneEmail(phone), pass).then(function(cred){
       var user = cred.user;
-      profile = { uid:user.uid, name:name, phone:phone, createdAt:Date.now() };
+      profile = { uid:user.uid, name:name, phone:phone, photo:"", createdAt:Date.now() };
       var saves = [user.updateProfile({ displayName:name }).catch(function(){})];
       if (db) saves.push(db.ref(ROOT + "/users/" + user.uid).set({
         name:name, phone:phone, mobile:phone, createdAt:profile.createdAt
@@ -1412,7 +1960,7 @@ function finishAuth(user, message){
   authChecked = true;
   currentUser = user;
   if (!profile || profile.uid !== user.uid){
-    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email) };
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"" };
   }
   renderAccount();
   startBookingListeners();
@@ -1435,14 +1983,18 @@ function loadProfile(user){
       profile = {
         uid:user.uid,
         name:v.name || user.displayName || (profile && profile.uid === user.uid ? profile.name : "") || "",
-        phone:normalizePhone(v.phone || v.mobile || phoneFromEmail(user.email)),
+        /* Login number (from the auth email) wins over any older saved one. */
+        phone:phoneFromEmail(user.email) || normalizePhone(v.phone || v.mobile || ""),
+        photo:v.photo || v.photoURL || v.image ||
+          (profile && profile.uid === user.uid ? profile.photo : "") || "",
         createdAt:v.createdAt || null
       };
     } else if (!profile || profile.uid !== user.uid || !profile.name){
       profile = {
         uid:user.uid,
         name:user.displayName || (profile && profile.uid === user.uid ? profile.name : "") || "",
-        phone:phoneFromEmail(user.email)
+        phone:phoneFromEmail(user.email),
+        photo:(profile && profile.uid === user.uid ? profile.photo : "") || ""
       };
     }
     renderAccount();
@@ -1453,7 +2005,7 @@ function loadProfile(user){
 function applyAuthUser(user){
   currentUser = user;
   if (!profile || profile.uid !== user.uid){
-    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email) };
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"" };
   }
   renderAccount();
   startBookingListeners();
@@ -1461,6 +2013,7 @@ function applyAuthUser(user){
 }
 
 function clearAuthUser(){
+  profileMenuOpen = false;
   stopBookingListeners();
   currentUser = null;
   profile = null;
@@ -1751,7 +2304,7 @@ try {
 
   db.ref(ROOT + "/settings").on("value", function(snap){
     var v = snap.val() || {};
-    settings.shopName = String(v.shopName || v.name || v.storeName || "").trim();
+    settings.shopName = SHOP_NAME; /* fixed name; ignore any old saved shopName */
     settings.phone = v.phone || v.callNumber || v.mobile || "";
     settings.whatsapp = v.whatsapp || v.whatsappNumber || v.whatsApp || "";
     settings.address = v.address || v.location || "";
