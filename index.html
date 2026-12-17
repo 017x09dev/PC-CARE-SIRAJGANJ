@@ -319,13 +319,17 @@
   .grab{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:2px auto 10px}
   @media(min-width:640px){.grab{display:none}}
   .sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .sheet-head>div{min-width:0}
   .sheet-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;flex:1}
   .sheet-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:500}
+  /* Small close button; the invisible ::after keeps a comfortable tap area on phones. */
   .x{
-    width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface-2);display:grid;place-items:center;
+    position:relative;width:27px;height:27px;flex:0 0 27px;margin-top:1px;border-radius:8px;
+    border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink-2);
+    display:grid;place-items:center;padding:0;
   }
-  .x svg{width:16px;height:16px}
+  .x::after{content:"";position:absolute;inset:-8px}
+  .x svg{width:13px;height:13px;display:block}
   .svc-summary{
     display:flex;gap:10px;align-items:center;background:var(--surface-2);
     border:1px solid var(--line);border-radius:13px;padding:8px;margin-bottom:13px;
@@ -375,8 +379,10 @@
   .auth-tabs button.on{background:var(--btn);color:var(--btn-ink)}
   .auth-note{margin:0 0 12px;padding:10px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;font-weight:600;line-height:1.55;color:var(--ink-2)}
   .pass-wrap{position:relative}
-  .pass-wrap input{padding-right:74px}
-  .pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 12px;border:0;border-radius:10px;background:var(--surface-2);font-size:12.5px;font-weight:800;color:var(--ink-2)}
+  .pass-wrap input{padding-right:62px}
+  /* Small Show/Hide button, vertically centred in the field; ::after widens the tap area. */
+  .pass-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);min-height:27px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:11.5px;line-height:1;font-weight:800;color:var(--ink-2);white-space:nowrap}
+  .pass-toggle::after{content:"";position:absolute;inset:-7px -4px}
   .field .hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:6px}
   .auth-switch{margin-top:16px;text-align:center;font-size:13.5px;color:var(--muted);font-weight:500}
   .auth-switch button{border:0;background:none;padding:4px 2px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -510,7 +516,9 @@
                                       active:false = hidden from this page (admin Hide / Show)
    pcLaptopService/bookings/{id} -> customer bookings written from this page, status "New",
                                       with uid + phone of the logged-in customer
-   pcLaptopService/users/{uid}   -> customer profile {name, phone, photo, createdAt}
+   pcLaptopService/users/{uid}   -> customer profile {name, phone, photo, address, createdAt}
+                                      (address = saved delivery address set in Edit Profile;
+                                       auto-filled in the order / booking address box)
                                       (photo = square JPEG data URL set via Edit Profile)
                                       (login = mobile number + password via Firebase Auth
                                        email/password with a synthetic email; Edit Profile
@@ -637,6 +645,10 @@ function phoneEmail(phone){ return normalizePhone(phone) + "@customers.pclaptop.
 function phoneFromEmail(email){
   var local = String(email || "").split("@")[0];
   return isValidPhone(local) ? normalizePhone(local) : "";
+}
+/* Saved delivery address from Edit Profile — auto-filled at order/booking. */
+function savedAddress(){
+  return profile ? String(profile.address || profile.deliveryAddress || "").trim() : "";
 }
 
 /* ---------- data normalising (tolerant of admin field aliases) ---------- */
@@ -941,8 +953,13 @@ function openOrder(prod){
         '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
 
       '<div class="field" id="of-address"><label for="oAddress">Delivery Address <span class="req">*</span></label>' +
-        '<textarea id="oAddress" placeholder="House, Road, Area, City" autocomplete="street-address"></textarea>' +
-        '<div class="err">Please enter your delivery address.</div></div>' +
+        '<textarea id="oAddress" placeholder="House, Road, Area, City" autocomplete="street-address">' +
+          esc(savedAddress()) + '</textarea>' +
+        '<div class="err">Please enter your delivery address.</div>' +
+        (savedAddress()
+          ? '<div class="hint">Filled from your saved address in Edit Profile. You can change it for this order.</div>'
+          : '<div class="hint">Tip: save your address in Edit Profile and it will be filled here automatically.</div>') +
+      '</div>' +
 
       '<div class="field"><label>Quantity</label><div class="qty-row">' +
         '<div class="qty-ctrl">' +
@@ -1153,7 +1170,12 @@ function openBooking(svc){
         '<input id="inModel" type="text" placeholder="e.g. HP Pavilion 15"></div>' +
 
       '<div class="field"><label for="inAddress">Address</label>' +
-        '<textarea id="inAddress" placeholder="House, Road, Area, City" autocomplete="street-address"></textarea></div>' +
+        '<textarea id="inAddress" placeholder="House, Road, Area, City" autocomplete="street-address">' +
+          esc(savedAddress()) + '</textarea>' +
+        (savedAddress()
+          ? '<div class="hint">Filled from your saved address in Edit Profile. You can change it for this booking.</div>'
+          : "") +
+      '</div>' +
 
       '<div class="field"><label for="inProblem">Problem / Note</label>' +
         '<textarea id="inProblem" placeholder="Describe your problem — e.g. Windows not starting, laptop very slow, need SSD upgrade..."></textarea></div>' +
@@ -1378,7 +1400,7 @@ function openEditDetails(){
   openSheet(
     '<div class="grab"></div>' +
     '<div class="sheet-head"><div style="flex:1"><h3>Edit Profile</h3>' +
-    "<p>Update your name, mobile number and profile picture.</p></div>" +
+    "<p>Update your name, mobile number, address and profile picture.</p></div>" +
     '<button type="button" class="x" id="edCloseBtn" aria-label="Close">' + ICON.x + "</button></div>" +
     '<div class="form-err" id="edErr"></div>' +
     '<form id="edForm" novalidate>' +
@@ -1398,6 +1420,11 @@ function openEditDetails(){
         '<input id="edPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' + esc(phone) + '">' +
         '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div>' +
         '<div class="hint">This is your login number. If you change it, login with the new number from then on.</div></div>' +
+      '<div class="field" id="ed-address"><label for="edAddress">Delivery Address</label>' +
+        '<textarea id="edAddress" placeholder="House, Road, Area, City" autocomplete="street-address">' +
+          esc(savedAddress()) + '</textarea>' +
+        '<div class="err">Please enter your full address, or leave it empty.</div>' +
+        '<div class="hint">Save your address here once — it will be filled automatically when you order or book a service.</div></div>' +
       '<div class="field" id="ed-pass" style="display:none"><label for="edPass">Current Password <span class="req">*</span></label>' +
         '<div class="pass-wrap"><input id="edPass" type="password" placeholder="Enter your current password" autocomplete="current-password">' +
         '<button type="button" class="pass-toggle" data-toggle-pass="edPass">Show</button></div>' +
@@ -1494,18 +1521,22 @@ function submitEditDetails(e){
   e.preventDefault();
   if (savingProfile || !currentUser) return;
   var name = $("edName").value.trim();
+  var address = $("edAddress") ? $("edAddress").value.trim() : "";
   var newPhone = normalizePhone($("edPhone").value);
   var oldPhone = editOriginalPhone || phoneFromEmail(currentUser.email);
   var phoneChanged = !!oldPhone && newPhone !== oldPhone;
   var password = $("edPass") ? $("edPass").value : "";
   var badName = name.length < 2;
   var badPhone = !isValidPhone(newPhone);
+  /* Address is optional (empty clears it), but a saved one must be usable. */
+  var badAddress = address.length > 0 && address.length < 5;
   var badPass = phoneChanged && !password;
   setInvalid("ed-name", badName);
   setInvalid("ed-phone", badPhone);
+  setInvalid("ed-address", badAddress);
   setInvalid("ed-pass", badPass);
-  if (badName || badPhone || badPass){
-    (badName ? $("edName") : badPhone ? $("edPhone") : $("edPass")).focus();
+  if (badName || badPhone || badAddress || badPass){
+    (badName ? $("edName") : badPhone ? $("edPhone") : badAddress ? $("edAddress") : $("edPass")).focus();
     return;
   }
   if (!db || (phoneChanged && !auth)){
@@ -1525,14 +1556,14 @@ function submitEditDetails(e){
   var user = currentUser;
   var photo = editDraftPhoto;
   if (phoneChanged){
-    changeMobileNumber(user, oldPhone, newPhone, password, name, photo);
+    changeMobileNumber(user, oldPhone, newPhone, password, name, photo, address);
     return;
   }
-  var update = { name:name, photo:photo, updatedAt:Date.now() };
+  var update = { name:name, photo:photo, address:address, deliveryAddress:address, updatedAt:Date.now() };
   if (oldPhone){ update.phone = oldPhone; update.mobile = oldPhone; }
   db.ref(ROOT + "/users/" + user.uid).update(update).then(function(){
     user.updateProfile({ displayName:name }).catch(function(){});
-    editProfileDone(user.uid, name, oldPhone, photo, false);
+    editProfileDone(user.uid, name, oldPhone, photo, false, address);
   }).catch(function(){
     editProfileFail("Your details could not be saved. Please check your internet connection and try again.");
   });
@@ -1546,10 +1577,11 @@ function editProfileFail(msg){
   if (el){ el.textContent = msg; el.classList.add("show"); }
 }
 
-function editProfileDone(uid, name, phone, photo, numberChanged){
+function editProfileDone(uid, name, phone, photo, numberChanged, address){
   savingProfile = false;
   profile = {
     uid:uid, name:name, phone:phone, photo:photo,
+    address:address != null ? address : savedAddress(),
     createdAt:(profile && profile.createdAt) || null
   };
   if (phone) authDraft.phone = phone;
@@ -1579,23 +1611,24 @@ function numberChangeErrorMessage(err){
 
 /* Change the login number: the synthetic auth email carries the number, so
    changing the email makes the new number the login ID (same password). */
-function changeMobileNumber(user, oldPhone, newPhone, password, name, photo){
+function changeMobileNumber(user, oldPhone, newPhone, password, name, photo, address){
   var credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
   user.reauthenticateWithCredential(credential).then(function(){
     return user.updateEmail(phoneEmail(newPhone));
   }).then(function(){
     return db.ref(ROOT + "/users/" + user.uid).update({
-      name:name, phone:newPhone, mobile:newPhone, photo:photo, updatedAt:Date.now()
+      name:name, phone:newPhone, mobile:newPhone, photo:photo,
+      address:address || "", deliveryAddress:address || "", updatedAt:Date.now()
     }).catch(function(){});
   }).then(function(){
     user.updateProfile({ displayName:name }).catch(function(){});
-    editProfileDone(user.uid, name, newPhone, photo, true);
+    editProfileDone(user.uid, name, newPhone, photo, true, address);
   }).catch(function(err){
     if (((err && err.code) || "") === "auth/operation-not-allowed"){
       /* Firebase projects with email-enumeration protection refuse a direct
          email change and want a verification mail first — impossible for the
          synthetic login email — so move the account to the new number. */
-      migrateMobileNumber(user, oldPhone, newPhone, password, name, photo);
+      migrateMobileNumber(user, oldPhone, newPhone, password, name, photo, address);
       return;
     }
     editProfileFail(numberChangeErrorMessage(err));
@@ -1640,7 +1673,7 @@ function relinkEntries(collection, oldUid, newUid, oldPhone){
   });
 }
 
-function migrateMobileNumber(user, oldPhone, newPhone, password, name, photo){
+function migrateMobileNumber(user, oldPhone, newPhone, password, name, photo, address){
   var auth2 = getNumberChangeAuth();
   var createdAt = (profile && profile.createdAt) || Date.now();
   var newUser = null;
@@ -1650,6 +1683,7 @@ function migrateMobileNumber(user, oldPhone, newPhone, password, name, photo){
     newUser = cred.user;
     return db.ref(ROOT + "/users/" + newUser.uid).set({
       name:name, phone:newPhone, mobile:newPhone, photo:photo,
+      address:address || "", deliveryAddress:address || "",
       createdAt:createdAt, updatedAt:Date.now()
     });
   })
@@ -1672,10 +1706,10 @@ function migrateMobileNumber(user, oldPhone, newPhone, password, name, photo){
       .catch(function(){})
       .then(function(){ return auth2.signOut().catch(function(){}); });
   })
-  .then(function(){ editProfileDone(newUser.uid, name, newPhone, photo, true); })
+  .then(function(){ editProfileDone(newUser.uid, name, newPhone, photo, true, address); })
   .catch(function(err){
     if (newUser && currentUser && currentUser.uid === newUser.uid){
-      editProfileDone(newUser.uid, name, newPhone, photo, true);
+      editProfileDone(newUser.uid, name, newPhone, photo, true, address);
       return;
     }
     if (newUser){
@@ -1951,7 +1985,7 @@ function submitAuth(e){
   if (isReg){
     auth.createUserWithEmailAndPassword(phoneEmail(phone), pass).then(function(cred){
       var user = cred.user;
-      profile = { uid:user.uid, name:name, phone:phone, photo:"", createdAt:Date.now() };
+      profile = { uid:user.uid, name:name, phone:phone, photo:"", address:"", createdAt:Date.now() };
       var saves = [user.updateProfile({ displayName:name }).catch(function(){})];
       if (db) saves.push(db.ref(ROOT + "/users/" + user.uid).set({
         name:name, phone:phone, mobile:phone, createdAt:profile.createdAt
@@ -1980,7 +2014,7 @@ function finishAuth(user, message){
   authChecked = true;
   currentUser = user;
   if (!profile || profile.uid !== user.uid){
-    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"" };
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"", address:"" };
   }
   renderAccount();
   startBookingListeners();
@@ -2007,6 +2041,8 @@ function loadProfile(user){
         phone:phoneFromEmail(user.email) || normalizePhone(v.phone || v.mobile || ""),
         photo:v.photo || v.photoURL || v.image ||
           (profile && profile.uid === user.uid ? profile.photo : "") || "",
+        address:v.address || v.deliveryAddress ||
+          (profile && profile.uid === user.uid ? profile.address : "") || "",
         createdAt:v.createdAt || null
       };
     } else if (!profile || profile.uid !== user.uid || !profile.name){
@@ -2014,7 +2050,8 @@ function loadProfile(user){
         uid:user.uid,
         name:user.displayName || (profile && profile.uid === user.uid ? profile.name : "") || "",
         phone:phoneFromEmail(user.email),
-        photo:(profile && profile.uid === user.uid ? profile.photo : "") || ""
+        photo:(profile && profile.uid === user.uid ? profile.photo : "") || "",
+        address:(profile && profile.uid === user.uid ? profile.address : "") || ""
       };
     }
     renderAccount();
@@ -2025,7 +2062,7 @@ function loadProfile(user){
 function applyAuthUser(user){
   currentUser = user;
   if (!profile || profile.uid !== user.uid){
-    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"" };
+    profile = { uid:user.uid, name:user.displayName || "", phone:phoneFromEmail(user.email), photo:"", address:"" };
   }
   renderAccount();
   startBookingListeners();
