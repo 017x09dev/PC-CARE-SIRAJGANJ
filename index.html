@@ -406,10 +406,14 @@
   .order-summary .free{color:var(--ok);font-weight:800}
   .cod-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:11px;background:var(--ok-bg);color:var(--ok);font-size:12.5px;font-weight:700;line-height:1.5}
   .cod-note svg{width:17px;height:17px;flex:0 0 auto}
-  .section-title{margin:20px 0 12px;font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-  .section-title:first-of-type{margin-top:2px}
-  .section-title svg{width:18px;height:18px}
-  .section-empty{margin:0 0 6px;font-size:13.5px;color:var(--muted);font-weight:500;line-height:1.6}
+  /* My Bookings & Orders: Services | Shop tabs, same look as the main page tabs */
+  .my-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:5px;margin:2px 0 14px}
+  .my-tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;font-size:14.5px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}
+  .my-tabs button svg{width:18px;height:18px;flex:0 0 auto}
+  .my-tabs button.on{background:var(--btn);color:var(--btn-ink)}
+  .my-tabs button:active{transform:scale(.98)}
+  .my-tab-count{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:800;background:var(--surface);color:var(--ink-2);border:1px solid var(--line)}
+  .my-tabs button.on .my-tab-count{background:color-mix(in srgb,var(--btn-ink) 18%,transparent);color:var(--btn-ink);border-color:transparent}
   .booking-list{display:flex;flex-direction:column;gap:12px}
   .booking-item{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--surface)}
   .booking-top{display:flex;align-items:flex-start;gap:10px}
@@ -425,14 +429,14 @@
   }
   .booking-meta{margin-top:9px;font-size:13px;color:var(--muted);font-weight:500;line-height:1.75}
   .booking-meta b{color:var(--ink-2)}
-  .booking-actions{margin-top:11px;display:flex}
+  .booking-actions{margin-top:12px;display:flex}
   .btn-edit-order{
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    min-height:38px;padding:0 15px;border-radius:10px;
-    border:1px solid var(--line-strong);background:var(--surface);
-    font-size:13px;font-weight:800;color:var(--ink);
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:46px;padding:0 16px;border-radius:12px;
+    border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);
+    font-size:14.5px;font-weight:800;
   }
-  .btn-edit-order svg{width:15px;height:15px;flex:0 0 auto}
+  .btn-edit-order svg{width:16px;height:16px;flex:0 0 auto}
   .btn-edit-order:active{transform:scale(.98)}
   .bookings-empty{text-align:center;padding:30px 16px 12px}
   .bookings-empty .ic{width:60px;height:60px;margin:0 auto 13px;border-radius:17px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
@@ -596,7 +600,7 @@ var auth = null, currentUser = null, profile = null;
 var authChecked = false, authReady = null;
 var pendingService = null, authMode = "login", authNotice = "", authBusy = false;
 var authDraft = { name:"", phone:"" };
-var myBookingsOpen = false, bookingRefs = [], bookingsError = "";
+var myBookingsOpen = false, myBookingsTab = "services", bookingRefs = [], bookingsError = "";
 var bookingSources = { uid:{}, phone:{}, mobile:{} };
 var bookingsLoadedSources = {};
 var orderRefs = [], orderSources = { uid:{}, phone:{}, mobile:{} };
@@ -1088,7 +1092,7 @@ function submitOrder(e){
   orderRef.then(function(){
     placingOrder = false;
     notifyTelegramWorker("order", orderRef.key);
-    showOrderSuccess(order);
+    showOrderSuccess(order, orderRef.key);
   }).catch(function(err){
     placingOrder = false;
     btn.disabled = false;
@@ -1101,7 +1105,7 @@ function showOrderError(msg){
   var el = $("orderErr");
   if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
 }
-function showOrderSuccess(o){
+function showOrderSuccess(o, orderId){
   openSheet(
     '<div class="grab"></div><div class="success">' +
     '<div class="ring">' + ICON.check + "</div>" +
@@ -1115,29 +1119,29 @@ function showOrderSuccess(o){
       "Total (Cash on Delivery): <b>" + bdt(o.total) + "</b>" +
       (o.createdAt ? "<br>Ordered on: <b>" + esc(formatBookingDate(o.createdAt)) + "</b>" : "") +
     "</div>" +
+    (orderId
+      ? '<button type="button" class="btn-edit-order" id="editOrderBtn" style="margin-bottom:10px">' + ICON.edit + "Edit Order</button>"
+      : "") +
     '<button type="button" class="btn-submit" id="myOrdersBtn" style="margin-bottom:10px">' + ICON.list + "View My Bookings &amp; Orders</button>" +
     '<button type="button" class="btn-submit" id="orderDoneBtn">Done</button>' +
     "</div>"
   );
-  $("myOrdersBtn").addEventListener("click", openMyBookings);
+  var editBtn = $("editOrderBtn");
+  if (editBtn) editBtn.addEventListener("click", function(){
+    openEditOrder({ id: orderId, raw: o });
+  });
+  $("myOrdersBtn").addEventListener("click", function(){ openMyBookings("shop"); });
   $("orderDoneBtn").addEventListener("click", closeSheet);
 }
 
 /* ---------- edit an existing shop order (from My Orders) ----------
    Same fields as the order form, prefilled with the order's current
    details; the submit button is "Update Order" instead of "Confirm
-   Order". Editable until the order is Delivered or Cancelled. */
-function orderEditable(status){
-  var s = String(status || "New").toLowerCase();
-  return s !== "delivered" && s !== "cancelled" && s !== "canceled";
-}
+   Order". The Edit Order button shows on every shop order, whatever
+   its status, so the customer can always fix address/number. */
 function openEditOrder(item){
   if (!item || !currentUser) return;
   var o = item.raw || {};
-  if (!orderEditable(o.status)){
-    showToast("This order can no longer be edited.");
-    return;
-  }
   /* Stop the My Orders list re-rendering over the edit form while typing. */
   myBookingsOpen = false;
   var prod = products.filter(function(p){ return p.id === o.productId; })[0] || null;
@@ -1205,8 +1209,8 @@ function openEditOrder(item){
     "</form>"
   );
 
-  $("editOrderCloseBtn").addEventListener("click", openMyBookings);
-  $("editOrderCancelBtn").addEventListener("click", openMyBookings);
+  $("editOrderCloseBtn").addEventListener("click", function(){ openMyBookings("shop"); });
+  $("editOrderCancelBtn").addEventListener("click", function(){ openMyBookings("shop"); });
   function paintQty(){
     if (qty > maxQty) qty = maxQty;
     if (qty < 1) qty = 1;
@@ -1249,14 +1253,11 @@ function openEditOrder(item){
     var subtotal = unitPrice * qty;
     var orderRef = db.ref(ROOT + "/orders/" + item.id);
 
-    /* Re-check the live order first: it may have been Delivered or
-       Cancelled (or removed) since the list was opened. */
+    /* Re-check the live order first: it may have been removed since
+       the list was opened. */
     orderRef.once("value").then(function(snap){
       var fresh = snap.val();
       if (!fresh) throw { userMessage: "This order could not be found. Please go back and try again." };
-      if (!orderEditable(fresh.status))
-        throw { userMessage: "This order is already " + String(fresh.status).toLowerCase() +
-          ", so it can no longer be edited." };
       var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
       var owns = fresh.uid === currentUser.uid || fresh.userId === currentUser.uid ||
         [fresh.phone, fresh.mobile, fresh.customerPhone].some(function(v){
@@ -1285,7 +1286,7 @@ function openEditOrder(item){
       /* Edit the already-sent Telegram copies in place with the new
          number/address (worker "status" action re-reads the order). */
       notifyTelegramWorker("order", item.id, "status");
-      openMyBookings();
+      openMyBookings("shop");
       showToast("Order updated successfully.");
     }).catch(function(err){
       updating = false;
@@ -1451,7 +1452,7 @@ function submitBooking(e){
   bookingRef.then(function(){
     placing = false;
     notifyTelegramWorker("booking", bookingRef.key);
-    showSuccess(booking);
+    showSuccess(booking, bookingRef.key);
   }).catch(function(err){
     placing = false;
     btn.disabled = false;
@@ -1464,7 +1465,7 @@ function showFormError(msg){
   var el = $("formErr");
   if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
 }
-function showSuccess(b){
+function showSuccess(b, bookingId){
   openSheet(
     '<div class="grab"></div><div class="success">' +
     '<div class="ring">' + ICON.check + "</div>" +
@@ -1477,12 +1478,167 @@ function showSuccess(b){
       "Device: <b>" + esc(b.deviceType) + (b.deviceModel ? " — " + esc(b.deviceModel) : "") + "</b>" +
       (b.createdAt ? "<br>Booked on: <b>" + esc(formatBookingDate(b.createdAt)) + "</b>" : "") +
     "</div>" +
+    (bookingId
+      ? '<button type="button" class="btn-edit-order" id="editBookingBtn" style="margin-bottom:10px">' + ICON.edit + "Edit Booking</button>"
+      : "") +
     '<button type="button" class="btn-submit" id="myBookingsBtn" style="margin-bottom:10px">' + ICON.list + "View My Bookings &amp; Orders</button>" +
     '<button type="button" class="btn-submit" id="doneBtn">Done</button>' +
     "</div>"
   );
-  $("myBookingsBtn").addEventListener("click", openMyBookings);
+  var editBtn = $("editBookingBtn");
+  if (editBtn) editBtn.addEventListener("click", function(){
+    openEditBooking({ id: bookingId, raw: b });
+  });
+  $("myBookingsBtn").addEventListener("click", function(){ openMyBookings("services"); });
   $("doneBtn").addEventListener("click", closeSheet);
+}
+
+/* ---------- edit an existing service booking (from My Bookings) ----------
+   Same fields as the booking form, prefilled with the booking's current
+   details; the submit button is "Update Booking" instead of "Confirm
+   Booking". The Edit Booking button shows on every booking, whatever
+   its status, so the customer can always fix address/number. */
+function openEditBooking(item){
+  if (!item || !currentUser) return;
+  var b = item.raw || {};
+  /* Stop the My Bookings list re-rendering over the edit form while typing. */
+  myBookingsOpen = false;
+  var svc = services.filter(function(s){ return s.id === b.serviceId; })[0] || null;
+  var serviceName = b.serviceName || b.service || (svc && svc.name) || "Service";
+  var price = Number(b.price != null ? b.price : ((svc && svc.price) || 0));
+  var editDevice = /pc|desktop/i.test(String(b.deviceType || "")) ? "PC" : "Laptop";
+  var updating = false;
+  $("overlay").setAttribute("aria-label", "Edit booking");
+
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Edit Booking</h3>' +
+    "<p>Change your name, mobile number or address, then tap Update.</p></div>" +
+    '<button type="button" class="x" id="editBookingCloseBtn" aria-label="Back to My Bookings">' + ICON.x + "</button></div>" +
+
+    '<div class="svc-summary"><div class="pic">' +
+      (svc && svc.image ? '<img src="' + esc(svc.image) + '" alt="" onerror="this.remove()">' : ICON.monitor) +
+    '</div><div><div class="t">' + esc(serviceName) + '</div><div class="p">' +
+      (price > 0 ? bdt(price) : "Price on request") +
+      ' &middot; ' + esc(String(b.status || "New")) +
+    "</div></div></div>" +
+
+    '<div class="form-err" id="editBookingErr"></div>' +
+    '<form id="editBookingForm" novalidate>' +
+      '<div class="field" id="bf-name"><label for="ebName">Your Name <span class="req">*</span></label>' +
+        '<input id="ebName" type="text" placeholder="e.g. Md. Rahim" autocomplete="name" value="' +
+          esc(b.customerName || b.name || (profile && profile.name) || "") + '">' +
+        '<div class="err">Please enter your name.</div></div>' +
+
+      '<div class="field" id="bf-mobile"><label for="ebMobile">Mobile Number <span class="req">*</span></label>' +
+        '<input id="ebMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' +
+          esc(b.mobile || b.phone || b.customerPhone || "") + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
+
+      '<div class="field"><label>Device Type</label><div class="seg">' +
+        '<button type="button" data-edit-device="Laptop">' + ICON.laptop + "Laptop</button>" +
+        '<button type="button" data-edit-device="PC">' + ICON.pc + "PC / Desktop</button>" +
+      "</div></div>" +
+
+      '<div class="field"><label for="ebModel">Device Model</label>' +
+        '<input id="ebModel" type="text" placeholder="e.g. HP Pavilion 15" value="' +
+          esc(b.deviceModel || b.model || "") + '"></div>' +
+
+      '<div class="field"><label for="ebAddress">Address</label>' +
+        '<textarea id="ebAddress" placeholder="House, Road, Area, City" autocomplete="street-address">' +
+          esc(b.address || "") + '</textarea></div>' +
+
+      '<div class="field"><label for="ebProblem">Problem / Note</label>' +
+        '<textarea id="ebProblem" placeholder="Describe your problem — e.g. Windows not starting, laptop very slow, need SSD upgrade...">' +
+          esc(b.problem || b.note || "") + '</textarea></div>' +
+
+      '<button type="submit" class="btn-submit" id="editBookingSubmitBtn">' + ICON.check + "Update Booking</button>" +
+      '<button type="button" class="btn-outline" id="editBookingCancelBtn" style="width:100%;margin-top:10px">Cancel</button>' +
+    "</form>"
+  );
+
+  $("editBookingCloseBtn").addEventListener("click", function(){ openMyBookings("services"); });
+  $("editBookingCancelBtn").addEventListener("click", function(){ openMyBookings("services"); });
+  var segBtns = $("sheet").querySelectorAll("[data-edit-device]");
+  function paintSeg(){
+    Array.prototype.forEach.call(segBtns, function(btn){
+      btn.classList.toggle("on", btn.getAttribute("data-edit-device") === editDevice);
+    });
+  }
+  Array.prototype.forEach.call(segBtns, function(btn){
+    btn.addEventListener("click", function(){ editDevice = btn.getAttribute("data-edit-device"); paintSeg(); });
+  });
+  paintSeg();
+
+  $("editBookingForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (updating) return;
+    var name = $("ebName").value.trim();
+    var mobile = $("ebMobile").value.trim();
+    var badName = name.length < 2, badMobile = !validMobile(mobile);
+    setInvalid("bf-name", badName);
+    setInvalid("bf-mobile", badMobile);
+    if (badName || badMobile){
+      (badName ? $("ebName") : $("ebMobile")).focus();
+      return;
+    }
+    if (!db){
+      showEditBookingError("Updating is unavailable right now. Please try again in a moment.");
+      return;
+    }
+    updating = true;
+    var btn = $("editBookingSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+    $("editBookingErr").classList.remove("show");
+    var bookingRef = db.ref(ROOT + "/bookings/" + item.id);
+
+    /* Re-check the live booking first: it may have been removed since
+       the list was opened. */
+    bookingRef.once("value").then(function(snap){
+      var fresh = snap.val();
+      if (!fresh) throw { userMessage: "This booking could not be found. Please go back and try again." };
+      var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+      var owns = fresh.uid === currentUser.uid || fresh.userId === currentUser.uid ||
+        [fresh.phone, fresh.mobile, fresh.customerPhone].some(function(v){
+          return v && phone && normalizePhone(v) === phone;
+        });
+      if (!owns) throw { userMessage: "This booking does not belong to your account." };
+      /* mobile = the contact number the shop calls (shown first in the
+         Admin Panel and Telegram); phone/customerPhone keep the account
+         number so the booking stays linked to this customer. */
+      return bookingRef.update({
+        customerName: name,
+        name: name,
+        mobile: normalizePhone(mobile),
+        address: $("ebAddress").value.trim(),
+        deviceType: editDevice,
+        deviceModel: $("ebModel").value.trim(),
+        model: $("ebModel").value.trim(),
+        problem: $("ebProblem").value.trim(),
+        note: $("ebProblem").value.trim(),
+        updatedAt: Date.now()
+      });
+    }).then(function(){
+      updating = false;
+      /* Edit the already-sent Telegram copies in place with the new
+         number/address (worker "status" action re-reads the booking). */
+      notifyTelegramWorker("booking", item.id, "status");
+      openMyBookings("services");
+      showToast("Booking updated successfully.");
+    }).catch(function(err){
+      updating = false;
+      btn.disabled = false;
+      btn.innerHTML = ICON.check + "Update Booking";
+      showEditBookingError((err && err.userMessage) ||
+        ("Sorry, your booking could not be updated. Please check your internet and try again." +
+          (err && err.message ? " (" + err.message + ")" : "")));
+    });
+  });
+}
+function showEditBookingError(msg){
+  var el = $("editBookingErr");
+  if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
 }
 
 /* ---------- customer account: mobile number + password ---------- */
@@ -1557,7 +1713,7 @@ function renderAccount(){
   $("menuMyOrders").addEventListener("click", function(){
     profileMenuOpen = false;
     renderAccount();
-    openMyBookings();
+    openMyBookings("services");
   });
   $("menuEditDetails").addEventListener("click", function(){
     profileMenuOpen = false;
@@ -2407,9 +2563,13 @@ function formatBookingDate(ts){
     ", " + d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", hour12:true });
 }
 
-function openMyBookings(){
+/* tab: "services" (default, from the profile menu) or "shop" — the edit
+   forms and success screens pass their own side so returning from an
+   Edit Order lands back on Shop, not Services. */
+function openMyBookings(tab){
   if (!authChecked){ showToast("Please wait, checking your login..."); return; }
   if (!currentUser){ openAuth("login"); return; }
+  if (tab === "services" || tab === "shop") myBookingsTab = tab;
   myBookingsOpen = true;
   $("overlay").setAttribute("aria-label", "My Bookings and Orders");
   startBookingListeners();
@@ -2422,35 +2582,40 @@ function renderMyBookings(){
   var list = myBookingsList();
   var orders = myOrdersList();
   var expected = phone ? ["uid", "phone", "mobile"] : ["uid"];
-  var loading = expected.some(function(src){
-    return !bookingsLoadedSources[src] || !ordersLoadedSources[src];
-  });
+  var bookingsLoading = expected.some(function(src){ return !bookingsLoadedSources[src]; });
+  var ordersLoading = expected.some(function(src){ return !ordersLoadedSources[src]; });
+  var onShop = myBookingsTab === "shop";
   var body = "";
 
-  if (bookingsError) body += '<div class="form-err show">' + esc(bookingsError) + "</div>";
-  if (ordersError) body += '<div class="form-err show">' + esc(ordersError) + "</div>";
+  /* Services | Shop tabs, like the main page — Services first. */
+  body += '<div class="my-tabs" role="tablist" aria-label="Service bookings and shop orders">' +
+    '<button type="button" id="myTabServices" role="tab" aria-selected="' + (!onShop) + '"' +
+      (!onShop ? ' class="on"' : "") + ">" + ICON.wrench + "Services" +
+      (list.length ? '<span class="my-tab-count">' + list.length + "</span>" : "") + "</button>" +
+    '<button type="button" id="myTabShop" role="tab" aria-selected="' + onShop + '"' +
+      (onShop ? ' class="on"' : "") + ">" + ICON.bag + "Shop" +
+      (orders.length ? '<span class="my-tab-count">' + orders.length + "</span>" : "") + "</button>" +
+    "</div>";
 
-  if (loading && !list.length && !orders.length && !bookingsError && !ordersError){
-    body += '<div class="bookings-empty"><div class="ic">' + ICON.list + "</div>" +
-      "<h4>Loading your bookings &amp; orders...</h4><p>Please wait a moment.</p></div>";
-  } else if (!list.length && !orders.length && !bookingsError && !ordersError){
-    body += '<div class="bookings-empty"><div class="ic">' + ICON.calendar + "</div>" +
-      "<h4>No bookings or orders yet</h4>" +
-      "<p>Book a service or order a product — it will appear here with its status.</p>" +
-      '<button type="button" class="btn-submit" id="browseServicesBtn" style="margin-bottom:10px">Browse Services</button>' +
-      '<button type="button" class="btn-submit" id="browseShopBtn">Browse Shop</button></div>';
-  } else {
-    /* Service bookings */
-    body += '<h4 class="section-title">' + ICON.wrench + "Service Bookings</h4>";
-    if (!list.length){
-      body += '<p class="section-empty">No service bookings yet.</p>';
-    } else {
+  if (!onShop){
+    /* ---- Services tab: only service bookings ---- */
+    if (bookingsError) body += '<div class="form-err show">' + esc(bookingsError) + "</div>";
+    if (bookingsLoading && !list.length && !bookingsError){
+      body += '<div class="bookings-empty"><div class="ic">' + ICON.list + "</div>" +
+        "<h4>Loading your service bookings...</h4><p>Please wait a moment.</p></div>";
+    } else if (!list.length && !bookingsError){
+      body += '<div class="bookings-empty"><div class="ic">' + ICON.calendar + "</div>" +
+        "<h4>No service bookings yet</h4>" +
+        "<p>Book a service — it will appear here with its status.</p>" +
+        '<button type="button" class="btn-submit" id="browseServicesBtn">Browse Services</button></div>';
+    } else if (list.length){
       body += '<div class="booking-list">' + list.map(function(item){
         var b = item.raw;
         var status = String(b.status || "New");
         var statusClass = status.toLowerCase().replace(/[^a-z]/g, "");
         var price = Number(b.price || 0);
         var device = [b.deviceType, b.deviceModel || b.model].filter(Boolean).join(" — ");
+        var mobile = b.mobile || b.phone || b.customerPhone || "";
         return '<article class="booking-item">' +
           '<div class="booking-top"><h4>' + esc(b.serviceName || b.service || b.name || "Service") + "</h4>" +
           '<span class="status ' + esc(statusClass) + '">' +
@@ -2459,15 +2624,26 @@ function renderMyBookings(){
             "Price: <b>" + (price > 0 ? bdt(price) : "Price on request") + "</b><br>" +
             (item.createdAt ? "Booked on: <b>" + esc(formatBookingDate(item.createdAt)) + "</b><br>" : "") +
             (device ? "Device: <b>" + esc(device) + "</b>" : "") +
-          "</div></article>";
+            (mobile ? "<br>Mobile: <b>" + esc(mobile) + "</b>" : "") +
+            (b.address ? "<br>Address: <b>" + esc(b.address) + "</b>" : "") +
+          "</div>" +
+          '<div class="booking-actions"><button type="button" class="btn-edit-order" data-edit-booking="' +
+            esc(item.id) + '">' + ICON.edit + "Edit Booking</button></div>" +
+          "</article>";
       }).join("") + "</div>";
     }
-
-    /* Shop orders */
-    body += '<h4 class="section-title">' + ICON.bag + "Shop Orders</h4>";
-    if (!orders.length){
-      body += '<p class="section-empty">No shop orders yet.</p>';
-    } else {
+  } else {
+    /* ---- Shop tab: only shop orders ---- */
+    if (ordersError) body += '<div class="form-err show">' + esc(ordersError) + "</div>";
+    if (ordersLoading && !orders.length && !ordersError){
+      body += '<div class="bookings-empty"><div class="ic">' + ICON.list + "</div>" +
+        "<h4>Loading your shop orders...</h4><p>Please wait a moment.</p></div>";
+    } else if (!orders.length && !ordersError){
+      body += '<div class="bookings-empty"><div class="ic">' + ICON.bag + "</div>" +
+        "<h4>No shop orders yet</h4>" +
+        "<p>Order a product — it will appear here with its status.</p>" +
+        '<button type="button" class="btn-submit" id="browseShopBtn">Browse Shop</button></div>';
+    } else if (orders.length){
       body += '<div class="booking-list">' + orders.map(function(item){
         var o = item.raw;
         var status = String(o.status || "New");
@@ -2489,10 +2665,8 @@ function renderMyBookings(){
             (o.address || o.deliveryAddress
               ? "<br>Address: <b>" + esc(o.address || o.deliveryAddress) + "</b>" : "") +
           "</div>" +
-          (orderEditable(status)
-            ? '<div class="booking-actions"><button type="button" class="btn-edit-order" data-edit-order="' +
-                esc(item.id) + '">' + ICON.edit + "Edit Order</button></div>"
-            : "") +
+          '<div class="booking-actions"><button type="button" class="btn-edit-order" data-edit-order="' +
+            esc(item.id) + '">' + ICON.edit + "Edit Order</button></div>" +
           "</article>";
       }).join("") + "</div>";
     }
@@ -2506,6 +2680,25 @@ function renderMyBookings(){
     body
   );
   $("bookingsCloseBtn").addEventListener("click", closeSheet);
+  $("myTabServices").addEventListener("click", function(){
+    if (myBookingsTab === "services") return;
+    myBookingsTab = "services";
+    renderMyBookings();
+    $("sheet").scrollTop = 0;
+  });
+  $("myTabShop").addEventListener("click", function(){
+    if (myBookingsTab === "shop") return;
+    myBookingsTab = "shop";
+    renderMyBookings();
+    $("sheet").scrollTop = 0;
+  });
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-edit-booking]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-edit-booking");
+      var item = list.filter(function(x){ return x.id === id; })[0];
+      if (item) openEditBooking(item);
+    });
+  });
   Array.prototype.forEach.call($("sheet").querySelectorAll("[data-edit-order]"), function(btn){
     btn.addEventListener("click", function(){
       var id = btn.getAttribute("data-edit-order");
@@ -2518,7 +2711,6 @@ function renderMyBookings(){
   var browseShop = $("browseShopBtn");
   if (browseShop) browseShop.addEventListener("click", function(){ closeSheet(); setActiveTab("shop"); });
 }
-
 /* ---------- search ---------- */
 $("searchInput").addEventListener("input", function(e){
   shopQuery = e.target.value.trim().toLowerCase();
