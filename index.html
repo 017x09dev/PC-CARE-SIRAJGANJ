@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>PC CARE SIRAJGANJ</title>
+<title>CARE IT SIRAJGANJ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -425,6 +425,15 @@
   }
   .booking-meta{margin-top:9px;font-size:13px;color:var(--muted);font-weight:500;line-height:1.75}
   .booking-meta b{color:var(--ink-2)}
+  .booking-actions{margin-top:11px;display:flex}
+  .btn-edit-order{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:38px;padding:0 15px;border-radius:10px;
+    border:1px solid var(--line-strong);background:var(--surface);
+    font-size:13px;font-weight:800;color:var(--ink);
+  }
+  .btn-edit-order svg{width:15px;height:15px;flex:0 0 auto}
+  .btn-edit-order:active{transform:scale(.98)}
   .bookings-empty{text-align:center;padding:30px 16px 12px}
   .bookings-empty .ic{width:60px;height:60px;margin:0 auto 13px;border-radius:17px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
   .bookings-empty .ic svg{width:28px;height:28px}
@@ -464,7 +473,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>
     </div>
     <div class="shop">
-      <h1 id="shopName">PC CARE SIRAJGANJ</h1>
+      <h1 id="shopName">CARE IT SIRAJGANJ</h1>
     </div>
     <div class="account-actions" id="accountActions"></div>
   </div>
@@ -527,9 +536,14 @@
    pcLaptopService/products/{id} -> shop products {name, price, oldPrice, image, desc,
                                       category, stock, active} (active:false = hidden)
    pcLaptopService/orders/{id}   -> cash-on-delivery shop orders written from this page,
-                                      status "New", with uid + phone of the customer
+                                      status "New", with uid + phone of the customer.
+                                      From My Orders the customer can edit an order's
+                                      name / mobile / address / quantity / note until it
+                                      is Delivered or Cancelled (Update button); the edit
+                                      pings the worker with action "status" so the already
+                                      sent Telegram copies are edited in place too.
    pcLaptopService/settings      -> {phone, whatsapp, address, deliveryCharge}
-                                      (shop name is fixed: "PC CARE SIRAJGANJ")
+                                      (shop name is fixed: "CARE IT SIRAJGANJ")
    Telegram alerts: after saving an order/booking, this page pings the
    owner's Cloudflare Worker (TELEGRAM_WORKER_URL below) with only the entry
    type + id. The worker reads the entry from Firebase, sends the Telegram
@@ -553,20 +567,22 @@ var ROOT = "pcLaptopService";
    details itself and holds the bot token server-side. */
 var TELEGRAM_WORKER_URL = "https://pc.017x09dev.workers.dev/";
 
-function notifyTelegramWorker(type, id){
+function notifyTelegramWorker(type, id, action){
   if (!id || !window.fetch) return;
   try {
+    var payload = { type: type, id: id };
+    if (action) payload.action = action;
     fetch(TELEGRAM_WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: type, id: id }),
+      body: JSON.stringify(payload),
       keepalive: true
     }).catch(function(){ /* alert is best-effort; the order/booking is already saved */ });
   } catch (e) { /* ignore — never block the customer's success screen */ }
 }
 
 /* Fixed shop name on both pages — not customizable from the Admin Panel. */
-var SHOP_NAME = "PC CARE SIRAJGANJ";
+var SHOP_NAME = "CARE IT SIRAJGANJ";
 var settings = { shopName:SHOP_NAME, phone:"", whatsapp:"", address:"", deliveryCharge:0 };
 var activeTab = "services";
 var services = [], loaded = false, loadError = "";
@@ -1105,6 +1121,185 @@ function showOrderSuccess(o){
   );
   $("myOrdersBtn").addEventListener("click", openMyBookings);
   $("orderDoneBtn").addEventListener("click", closeSheet);
+}
+
+/* ---------- edit an existing shop order (from My Orders) ----------
+   Same fields as the order form, prefilled with the order's current
+   details; the submit button is "Update Order" instead of "Confirm
+   Order". Editable until the order is Delivered or Cancelled. */
+function orderEditable(status){
+  var s = String(status || "New").toLowerCase();
+  return s !== "delivered" && s !== "cancelled" && s !== "canceled";
+}
+function openEditOrder(item){
+  if (!item || !currentUser) return;
+  var o = item.raw || {};
+  if (!orderEditable(o.status)){
+    showToast("This order can no longer be edited.");
+    return;
+  }
+  /* Stop the My Orders list re-rendering over the edit form while typing. */
+  myBookingsOpen = false;
+  var prod = products.filter(function(p){ return p.id === o.productId; })[0] || null;
+  var productName = o.productName || o.product || (prod && prod.name) || "Product";
+  var unitPrice = Number(o.unitPrice != null ? o.unitPrice : (o.price || (prod && prod.price) || 0));
+  var charge = Number(o.deliveryCharge != null ? o.deliveryCharge : (o.delivery || 0));
+  if (isNaN(charge) || charge < 0) charge = 0;
+  var qty = Math.floor(Number(o.quantity || o.qty || 1));
+  if (!qty || qty < 1) qty = 1;
+  var maxQty = prod && prod.stock != null && prod.stock > 0 ? Math.max(prod.stock, qty) : 99;
+  var updating = false;
+  $("overlay").setAttribute("aria-label", "Edit order");
+
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="sheet-head"><div style="flex:1"><h3>Edit Order</h3>' +
+    "<p>Change your name, mobile number or delivery address, then tap Update.</p></div>" +
+    '<button type="button" class="x" id="editOrderCloseBtn" aria-label="Back to My Orders">' + ICON.x + "</button></div>" +
+
+    '<div class="svc-summary"><div class="pic">' +
+      (prod && prod.image ? '<img src="' + esc(prod.image) + '" alt="" onerror="this.remove()">' : ICON.box) +
+    '</div><div><div class="t">' + esc(productName) + '</div><div class="p">' +
+      (unitPrice > 0 ? bdt(unitPrice) : "Price on request") +
+      ' &middot; ' + esc(String(o.status || "New")) +
+    "</div></div></div>" +
+
+    '<div class="form-err" id="editOrderErr"></div>' +
+    '<form id="editOrderForm" novalidate>' +
+      '<div class="field" id="ef-name"><label for="eoName">Your Name <span class="req">*</span></label>' +
+        '<input id="eoName" type="text" placeholder="e.g. Md. Rahim" autocomplete="name" value="' +
+          esc(o.customerName || o.name || (profile && profile.name) || "") + '">' +
+        '<div class="err">Please enter your name.</div></div>' +
+
+      '<div class="field" id="ef-mobile"><label for="eoMobile">Mobile Number <span class="req">*</span></label>' +
+        '<input id="eoMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' +
+          esc(o.mobile || o.phone || o.customerPhone || "") + '">' +
+        '<div class="err">Enter a valid mobile number (e.g. 01712345678).</div></div>' +
+
+      '<div class="field" id="ef-address"><label for="eoAddress">Delivery Address <span class="req">*</span></label>' +
+        '<textarea id="eoAddress" placeholder="House, Road, Area, City" autocomplete="street-address">' +
+          esc(o.address || o.deliveryAddress || "") + '</textarea>' +
+        '<div class="err">Please enter your delivery address.</div></div>' +
+
+      '<div class="field"><label>Quantity</label><div class="qty-row">' +
+        '<div class="qty-ctrl">' +
+          '<button type="button" id="eoQtyMinus" aria-label="Decrease quantity">&minus;</button>' +
+          '<span class="qv" id="eoQtyVal">' + qty + '</span>' +
+          '<button type="button" id="eoQtyPlus" aria-label="Increase quantity">+</button>' +
+        "</div>" +
+        (prod && prod.stock != null ? '<span class="qty-note">' + prod.stock + " available</span>" : "") +
+      "</div></div>" +
+
+      '<div class="field"><label for="eoNote">Note (optional)</label>' +
+        '<input id="eoNote" type="text" placeholder="Any note for delivery..." value="' +
+          esc(o.note || "") + '"></div>' +
+
+      '<div class="order-summary">' +
+        '<div class="r"><span id="eoSumLabel">Product price</span><span id="eoSumSubtotal"></span></div>' +
+        '<div class="r"><span>Delivery charge</span><span id="eoSumDelivery"></span></div>' +
+        '<div class="r total"><span>Total (Cash on Delivery)</span><span id="eoSumTotal"></span></div>' +
+      "</div>" +
+
+      '<button type="submit" class="btn-submit" id="editOrderSubmitBtn">' + ICON.check + "Update Order</button>" +
+      '<button type="button" class="btn-outline" id="editOrderCancelBtn" style="width:100%;margin-top:10px">Cancel</button>' +
+    "</form>"
+  );
+
+  $("editOrderCloseBtn").addEventListener("click", openMyBookings);
+  $("editOrderCancelBtn").addEventListener("click", openMyBookings);
+  function paintQty(){
+    if (qty > maxQty) qty = maxQty;
+    if (qty < 1) qty = 1;
+    $("eoQtyVal").textContent = qty;
+    $("eoQtyMinus").disabled = qty <= 1;
+    $("eoQtyPlus").disabled = qty >= maxQty;
+    var subtotal = unitPrice * qty;
+    $("eoSumLabel").textContent = "Product price (" + bdt(unitPrice) + " x " + qty + ")";
+    $("eoSumSubtotal").textContent = bdt(subtotal);
+    $("eoSumDelivery").innerHTML = charge > 0 ? bdt(charge) : '<span class="free">Free</span>';
+    $("eoSumTotal").textContent = bdt(subtotal + charge);
+  }
+  $("eoQtyMinus").addEventListener("click", function(){ qty--; paintQty(); });
+  $("eoQtyPlus").addEventListener("click", function(){ qty++; paintQty(); });
+  paintQty();
+
+  $("editOrderForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (updating) return;
+    var name = $("eoName").value.trim();
+    var mobile = $("eoMobile").value.trim();
+    var address = $("eoAddress").value.trim();
+    var badName = name.length < 2, badMobile = !validMobile(mobile), badAddress = address.length < 5;
+    setInvalid("ef-name", badName);
+    setInvalid("ef-mobile", badMobile);
+    setInvalid("ef-address", badAddress);
+    if (badName || badMobile || badAddress){
+      (badName ? $("eoName") : badMobile ? $("eoMobile") : $("eoAddress")).focus();
+      return;
+    }
+    if (!db){
+      showEditOrderError("Updating is unavailable right now. Please try again in a moment.");
+      return;
+    }
+    updating = true;
+    var btn = $("editOrderSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+    $("editOrderErr").classList.remove("show");
+    var subtotal = unitPrice * qty;
+    var orderRef = db.ref(ROOT + "/orders/" + item.id);
+
+    /* Re-check the live order first: it may have been Delivered or
+       Cancelled (or removed) since the list was opened. */
+    orderRef.once("value").then(function(snap){
+      var fresh = snap.val();
+      if (!fresh) throw { userMessage: "This order could not be found. Please go back and try again." };
+      if (!orderEditable(fresh.status))
+        throw { userMessage: "This order is already " + String(fresh.status).toLowerCase() +
+          ", so it can no longer be edited." };
+      var phone = (profile && profile.phone) || phoneFromEmail(currentUser.email);
+      var owns = fresh.uid === currentUser.uid || fresh.userId === currentUser.uid ||
+        [fresh.phone, fresh.mobile, fresh.customerPhone].some(function(v){
+          return v && phone && normalizePhone(v) === phone;
+        });
+      if (!owns) throw { userMessage: "This order does not belong to your account." };
+      /* mobile = the delivery contact number the shop calls (shown first
+         in the Admin Panel and Telegram); phone/customerPhone keep the
+         account number so the order stays linked to this customer. */
+      return orderRef.update({
+        customerName: name,
+        name: name,
+        mobile: normalizePhone(mobile),
+        address: address,
+        deliveryAddress: address,
+        quantity: qty,
+        qty: qty,
+        subtotal: subtotal,
+        total: subtotal + charge,
+        totalPrice: subtotal + charge,
+        note: $("eoNote").value.trim(),
+        updatedAt: Date.now()
+      });
+    }).then(function(){
+      updating = false;
+      /* Edit the already-sent Telegram copies in place with the new
+         number/address (worker "status" action re-reads the order). */
+      notifyTelegramWorker("order", item.id, "status");
+      openMyBookings();
+      showToast("Order updated successfully.");
+    }).catch(function(err){
+      updating = false;
+      btn.disabled = false;
+      btn.innerHTML = ICON.check + "Update Order";
+      showEditOrderError((err && err.userMessage) ||
+        ("Sorry, your order could not be updated. Please check your internet and try again." +
+          (err && err.message ? " (" + err.message + ")" : "")));
+    });
+  });
+}
+function showEditOrderError(msg){
+  var el = $("editOrderErr");
+  if (el){ el.textContent = msg; el.classList.add("show"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
 }
 
 /* ---------- booking sheet ---------- */
@@ -2280,6 +2475,7 @@ function renderMyBookings(){
         var qty = Number(o.quantity || o.qty || 1);
         var total = Number(o.total != null ? o.total : (o.totalPrice || 0));
         var charge = Number(o.deliveryCharge != null ? o.deliveryCharge : (o.delivery || 0));
+        var mobile = o.mobile || o.phone || o.customerPhone || "";
         return '<article class="booking-item">' +
           '<div class="booking-top"><h4>' + esc(o.productName || o.product || "Product") + "</h4>" +
           '<span class="status ' + esc(statusClass) + '">' +
@@ -2289,9 +2485,15 @@ function renderMyBookings(){
               (charge > 0 ? bdt(charge) : "Free") + "</b><br>" +
             "Total (Cash on Delivery): <b>" + bdt(total) + "</b><br>" +
             (item.createdAt ? "Ordered on: <b>" + esc(formatBookingDate(item.createdAt)) + "</b>" : "") +
+            (mobile ? "<br>Mobile: <b>" + esc(mobile) + "</b>" : "") +
             (o.address || o.deliveryAddress
               ? "<br>Address: <b>" + esc(o.address || o.deliveryAddress) + "</b>" : "") +
-          "</div></article>";
+          "</div>" +
+          (orderEditable(status)
+            ? '<div class="booking-actions"><button type="button" class="btn-edit-order" data-edit-order="' +
+                esc(item.id) + '">' + ICON.edit + "Edit Order</button></div>"
+            : "") +
+          "</article>";
       }).join("") + "</div>";
     }
   }
@@ -2304,6 +2506,13 @@ function renderMyBookings(){
     body
   );
   $("bookingsCloseBtn").addEventListener("click", closeSheet);
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-edit-order]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-edit-order");
+      var item = orders.filter(function(x){ return x.id === id; })[0];
+      if (item) openEditOrder(item);
+    });
+  });
   var browse = $("browseServicesBtn");
   if (browse) browse.addEventListener("click", function(){ closeSheet(); setActiveTab("services"); });
   var browseShop = $("browseShopBtn");
